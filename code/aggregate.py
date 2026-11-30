@@ -1,4 +1,4 @@
-"""Aggregate per-seed JSON -> numbers.tex (LaTeX macros) + figures. Every number in the paper flows through here."""
+"""Aggregate per-seed results into numbers.tex (LaTeX macros). Every number in the paper is generated here."""
 import json, glob, os, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import re as _re
 SEEDS = sorted(int(_re.search(r"_s(\d+)\.json", f).group(1)) for f in glob.glob("results/clean_s*.json") if os.path.exists(f.replace("clean", "confounded")))

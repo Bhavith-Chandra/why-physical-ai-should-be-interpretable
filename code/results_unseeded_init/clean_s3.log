@@ -20,11 +20,11 @@ ood_gravity: {'pixel_mse_x1e3': 2.129859447479248, 'angle_err_h1': 0.03713339676
 ood_damping: {'pixel_mse_x1e3': 0.8079233169555664, 'angle_err_h1': 0.01360331524378279, 'angle_err_hH': 0.14311126172308994, 'angle_err_mean': 0.07868430810587734}
 probe R2: {'sin_theta': {'val_matched': 0.9841801827340679, 'decorrelated': 0.9857338377635521}, 'cos_theta': {'val_matched': 0.9790942438634155, 'decorrelated': 0.9801756077898688}, 'omega': {'val_matched': 0.9869316498955507, 'decorrelated': 0.9876109985561411}, 'gravity': {'val_matched': 0.005020800499743516, 'decorrelated': 0.011071714371061803}, 'damping': {'val_matched': -0.0390240915605673, 'decorrelated': 0.003127568469352804}, 'redness': {'val_matched': 0.8110523574611137, 'decorrelated': 0.8226639261632428}}
 intervention: {'mean_abs_angle_shift_hH': 0.023576004430651665, 'implied_g_shift_per_unit_redness': -1.2955844960867424, 'probe_g_shift_per_unit_redness': -0.13823593427492065, 'implied_g_corr_true': 0.056874499082200825, 'implied_g_corr_redness': -0.23411936723653945}
-/home/claude/paper/code/run.py:112: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+./run.py:112: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
   "spearman_vs_error": float(spearmanr(s, errs).correlation)}
-/home/claude/paper/code/run.py:112: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+./run.py:112: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
   "spearman_vs_error": float(spearmanr(s, errs).correlation)}
-/home/claude/paper/code/run.py:112: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+./run.py:112: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
   "spearman_vs_error": float(spearmanr(s, errs).correlation)}
 monitor: {
  "ood_gravity": {

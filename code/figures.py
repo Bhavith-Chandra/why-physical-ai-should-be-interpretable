@@ -22,7 +22,7 @@ Rs = {m: [json.load(open(f"results/{m}_s{s}.json")) for s in seeds] for m in ["c
 def ms(a): a = np.asarray(a, float); return a.mean(0), a.std(0, ddof=1)
 def label(ax, t): ax.set_title(t, loc="left", fontweight="bold", pad=4)
 
-# ---------------------------------------------------------------- Fig: environment frames
+# --- Figure: environment frames
 def fig_frames():
     rng = np.random.default_rng(7)
     fig, axes = plt.subplots(2, 7, figsize=(W, 1.75), gridspec_kw={"wspace": 0.06, "hspace": 0.35})
@@ -39,7 +39,7 @@ def fig_frames():
         axes[row, 0].set_ylabel("confounded\ntraining" if mode == "confounded" else "causal\ntraining", fontsize=7, rotation=0, ha="right", va="center", labelpad=4)
     fig.savefig(f"{OUT}/fig_frames.pdf", bbox_inches="tight"); plt.close(fig)
 
-# ---------------------------------------------------------------- Fig: main behavioral/interp results
+# --- Figure: main behavioral/interp results
 def fig_main():
     fig, ax = plt.subplots(1, 3, figsize=(W, 1.75), gridspec_kw={"wspace": 0.55})
     splits = [("val_matched", "val."), ("decorrelated", "decorr."), ("ood_gravity", "OOD $g$")]
@@ -63,7 +63,7 @@ def fig_main():
     ax[2].set_ylim(-1.15, 1.2); label(ax[2], "(c) probe (L1)")
     fig.savefig(f"{OUT}/fig_main.pdf", bbox_inches="tight"); plt.close(fig)
 
-# ---------------------------------------------------------------- Fig: planner optimism (Prop. 3)
+# --- Figure: planner optimism (Prop. 3)
 def fig_planner():
     P = json.load(open("results/planner.json")); N = P["N"]; S = list(P["seeds"])
     fig, ax = plt.subplots(1, 3, figsize=(W, 1.8), gridspec_kw={"wspace": 0.62})
@@ -93,7 +93,7 @@ def fig_planner():
     ax[2].legend(loc="lower right", handlelength=1.4); label(ax[2], "(c) theory check")
     fig.savefig(f"{OUT}/fig_planner.pdf", bbox_inches="tight"); plt.close(fig)
 
-# ---------------------------------------------------------------- Fig: monitors
+# --- Figure: monitors
 def fig_monitor():
     scs = [("pixel_knn", "pixel $k$NN"), ("latent_mahalanobis", "latent Mahalanobis"), ("probe_physics_range", "probe: $g$ range"),
            ("kinematic_consistency", "probe: kinematic"), ("lagged_1step_residual", "lagged residual$^\\dagger$")]

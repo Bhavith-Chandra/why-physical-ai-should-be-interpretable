@@ -18,6 +18,8 @@
 \newcommand{\E}{\mathbb{E}}
 \definecolor{cblue}{HTML}{2f5d8c}\definecolor{cred}{HTML}{b5443b}\definecolor{cgrey}{HTML}{6b6b6b}
 \crefname{proposition}{Proposition}{Propositions}
+\setcounter{topnumber}{1}\setcounter{bottomnumber}{1}\setcounter{totalnumber}{1}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
 
 \title{Why Physical AI Must Be Interpretable}
 \author{Bhavith Chandra Challagundla\\
@@ -146,13 +148,9 @@ L3 & circuits and features & \emph{how} the variable is computed and used & inco
 %=====================================================================
 We instantiate \cref{prop:indist,prop:sep,prop:optimism} in a setting small enough to measure everything. The goal is to exhibit the mechanisms concretely, not to estimate how prevalent they are in deployed systems.
 
-\begin{figure}[t]
-\centering\includegraphics[width=\linewidth]{fig_frames.pdf}
-\caption{\textbf{Model inputs} (actual $32{\times}32$ renders). Top: in confounded training data, bob color tracks gravity (blue = low, red = high). Bottom: in causal training data, color is independent of gravity. Within each row, gravity increases from left to right at a fixed angle; the motion that would reveal gravity spans only three frames.}
-\label{fig:frames}
-\end{figure}
 
-\textbf{Setup.} A damped pendulum, $\ddot\theta=-g\sin\theta-b\dot\theta$, with per-episode $g\sim\mathcal U[6,14]$ and $b\sim\mathcal U[0.05,0.3]$, rendered as $32{\times}32$ RGB frames ($\Delta t=0.08$\,s). The bob's redness $r\in[0,1]$ is a nuisance. With \emph{causal data}, $r$ is independent of the physics; with \emph{confounded data}, $r=(g-6)/8+\mathcal N(0,0.03^2)$ (\cref{fig:frames}). The world model encodes three stacked frames into $z_t\in\mathbb R^{32}$, rolls the latent forward $H=8$ steps (0.64\,s) with a residual MLP, and decodes each predicted frame; it is trained on a foreground-weighted pixel loss (\nEpochs{} epochs, \nTrainWin{} windows, \nSeeds{} seeds per condition). Angles are read from decoded frames with a thresholded centroid (error \readErrMeanMean{} mrad on ground truth). Test sets: \emph{matched}, \emph{decorrelated} (color independent of $g$), \emph{OOD gravity} ($g\in[16,22]$), \emph{OOD damping} ($b\in[0.6,1]$). Results are mean\,$\pm$\,s.d.\ over seeds. Details are in \cref{app:details}.
+
+\textbf{Setup.} A damped pendulum, $\ddot\theta=-g\sin\theta-b\dot\theta$, with per-episode $g\sim\mathcal U[6,14]$ and $b\sim\mathcal U[0.05,0.3]$, rendered as $32{\times}32$ RGB frames ($\Delta t=0.08$\,s; \cref{fig:teaser}a). The bob's redness $r\in[0,1]$ is a nuisance. With \emph{causal data}, $r$ is independent of the physics; with \emph{confounded data}, $r=(g-6)/8+\mathcal N(0,0.03^2)$ (\cref{fig:teaser}a). The world model encodes three stacked frames into $z_t\in\mathbb R^{32}$, rolls the latent forward $H=8$ steps (0.64\,s) with a residual MLP, and decodes each predicted frame; it is trained on a foreground-weighted pixel loss (\nEpochs{} epochs, \nTrainWin{} windows, \nSeeds{} seeds per condition). Angles are read from decoded frames with a thresholded centroid (error \readErrMeanMean{} mrad on ground truth). Test sets: \emph{matched}, \emph{decorrelated} (color independent of $g$), \emph{OOD gravity} ($g\in[16,22]$), \emph{OOD damping} ($b\in[0.6,1]$). Results are mean\,$\pm$\,s.d.\ over seeds. Details are in \cref{app:details}.
 
 \subsection{Validation loss prefers the wrong physics}\label{sec:exp-val}
 \begin{figure}[t]
@@ -242,7 +240,7 @@ This work argues for stronger verification of physical AI before deployment, whi
 
 \section{Triangulation}\label{app:triangulation}
 Each headline claim was re-derived with an independent method. Physics oracles are simulations and cannot be influenced by any training choice.
-\begin{table}[h]\centering\small
+\begin{center}\small
 \begin{tabular}{@{}llc@{}}\toprule
 Check & Measurement & Value \\ \midrule
 Argmax-pixel readout (independent) & causal / confounded, validation (rad) & \triArgClValMean{} / \triArgCoValMean \\
@@ -253,15 +251,15 @@ Gravity identifiability ($R^2$) & exact angles / pixel readout & \idExactMean{} 
 Dose-response, shortcut (rad) & $\Delta r=0.05,0.1,0.2,0.3$ & \doseACoMean, \doseBCoMean, \doseCCoMean, \doseDCoMean \\
 Dose-response, causal (rad) & $\Delta r=0.3$ & \doseDClMean \\ \bottomrule
 \end{tabular}
-\caption{Triangulation, means over \nSeeds{} seeds. Each model's error matches the physics oracle that corresponds to the hypothesis its internals suggest it holds: mean gravity for the causal model, gravity read from color for the shortcut model.}
-\end{table}
+\captionof{table}{Triangulation, means over \nSeeds{} seeds. Each model's error matches the physics oracle that corresponds to the hypothesis its internals suggest it holds: mean gravity for the causal model, gravity read from color for the shortcut model.}
+\end{center}
 
 \section{Additional results}\label{app:monitor}
-\begin{figure}[h]
+\begin{figure}[t]
 \centering\includegraphics[width=0.62\linewidth]{fig_monitor.pdf}
 \caption{Runtime-monitor AUROC (shifted vs.\ training distribution). All scores except the lagged residual ($\dagger$) are available before acting. Dashed line: chance.}
 \end{figure}
-\begin{table}[h]\centering\small
+\begin{center}\small
 \begin{tabular}{@{}lcc@{}}\toprule
 Angle error at $t{+}H$ (rad) & Causal data & Confounded data \\ \midrule
 Validation & \errClVal & \errCoVal \\
@@ -269,11 +267,11 @@ Color decorrelated & \errClDec & \errCoDec \\
 OOD gravity & \errClOodG & \errCoOodG \\
 OOD damping & \errClOodD & \errCoOodD \\ \bottomrule
 \end{tabular}
-\caption{Behavioral evaluation, mean\,$\pm$\,s.d.\ over \nSeeds{} seeds.}
-\end{table}
+\captionof{table}{Behavioral evaluation, mean\,$\pm$\,s.d.\ over \nSeeds{} seeds.}
+\end{center}
 
 \section{Paired color patching}\label{app:localize}
-\begin{figure}[h]
+\begin{figure}[t]
 \centering\includegraphics[width=0.9\linewidth]{fig_localize.pdf}
 \caption{Fraction of the color effect transferred by patching subspaces of $\Delta z$ (confounded models). Stars: color-probe direction. Partial patches can leave the natural latent distribution~\citep{grant2025divergent}; full-donor and identity controls are reported in the released code.}
 \end{figure}

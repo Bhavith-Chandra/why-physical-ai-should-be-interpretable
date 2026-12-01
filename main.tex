@@ -14,6 +14,9 @@
 \pgfplotsset{compat=1.17}
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric,decorations.pathreplacing}
 \setlength{\parskip}{3pt}
+% one float per page; let figures take most of a page rather than stacking
+\setcounter{topnumber}{1}\setcounter{bottomnumber}{1}\setcounter{totalnumber}{1}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
 \newtheorem{proposition}{Proposition}
 \theoremstyle{definition}\newtheorem{definition}{Definition}
 \input{numbers}
@@ -232,20 +235,16 @@ These requirements also say what tooling must provide. An interpretability toolk
 %=====================================================================
 \section{An Experimental Illustration}\label{sec:experiments}
 %=====================================================================
-We now instantiate the propositions of \cref{sec:behavior} in a setting small enough to measure everything. The aim is not to estimate how often shortcuts arise in deployed systems, but to exhibit each mechanism concretely: a realistic training procedure that produces a shortcut world model, validation that prefers it, interpretability that detects it from training data alone, and a planner that amplifies the errors of both kinds of model.
+We now instantiate the argument of \cref{sec:behavior} in a setting small enough to measure everything. The subsections follow the order of that section. \Cref{sec:exp-shortcut} shows the identifiability problem: validation prefers a model with the wrong physics. \Cref{sec:exp-interp,sec:exp-loc} show that the evidence of \cref{sec:interpret} detects and locates the problem from training data alone. \Cref{sec:exp-plan} shows the optimization problem in trained models, and \cref{sec:exp-monitor} returns to diagnosis and confidence. The aim is not to estimate how often such failures arise in deployed systems, but to exhibit each mechanism concretely.
 
 \subsection{Setup}
-\begin{figure}[t]
-\centering\includegraphics[width=0.88\linewidth]{fig_frames.pdf}
-\caption{\textbf{Model inputs} (actual $32{\times}32$ renders). Top: in confounded training data, bob color tracks gravity (blue = low, red = high). Bottom: in causal training data, color is independent of gravity. Within each row, gravity increases from left to right at a fixed angle.}
-\label{fig:frames}
-\end{figure}
 
-The environment is a damped pendulum, $\ddot\theta=-g\sin\theta-b\dot\theta$, with gravity $g\sim\mathcal U[6,14]$ and damping $b\sim\mathcal U[0.05,0.3]$ drawn independently for each episode and rendered as $32\times32$ RGB images with time step $\Delta t=0.08$\,s. The redness $r\in[0,1]$ of the bob is the nuisance. In \emph{causal} training data, $r$ is drawn independently of the physics. In \emph{confounded} training data, $r=(g-6)/8+\mathcal N(0,0.03^2)$, so color nearly determines gravity (\cref{fig:frames}). This is a stylized version of a correlation that arises naturally in data collection.
+
+The environment is a damped pendulum, $\ddot\theta=-g\sin\theta-b\dot\theta$, with gravity $g\sim\mathcal U[6,14]$ and damping $b\sim\mathcal U[0.05,0.3]$ drawn independently for each episode and rendered as $32\times32$ RGB images with time step $\Delta t=0.08$\,s. The redness $r\in[0,1]$ of the bob is the nuisance. In \emph{causal} training data, $r$ is drawn independently of the physics. In \emph{confounded} training data, $r=(g-6)/8+\mathcal N(0,0.03^2)$, so color nearly determines gravity (\cref{fig:teaser}a shows actual inputs). This is a stylized version of a correlation that arises naturally in data collection.
 
 The world model follows \cref{fig:arch}. A convolutional encoder maps three stacked frames, which suffice in principle to observe acceleration, to a latent $z_t\in\mathbb R^{32}$. A residual multilayer perceptron predicts the latent $H=8$ steps (0.64\,s) ahead, and a deconvolutional decoder renders each predicted frame. Models are trained on a foreground-weighted pixel loss over the full rollout for \nEpochs{} epochs on \nTrainWin{} windows, with \nSeeds{} seeds per condition and disjoint data streams. Predicted angles are read from decoded frames with a thresholded centroid, whose error on ground-truth frames is \readErrMeanMean{} mrad on average. We evaluate on the training distribution (\emph{validation}), on data where color is independent of gravity (\emph{decorrelated}), and on gravity and damping outside the training range. All results are means with standard deviations over seeds; implementation details are in \cref{app:details}.
 
-\subsection{Validation prefers the wrong physics}\label{sec:exp-shortcut}
+\subsection{Identifiability: validation prefers the wrong physics}\label{sec:exp-shortcut}
 \begin{figure}[t]
 \centering\includegraphics[width=\linewidth]{fig_main.pdf}
 \caption{\textbf{Behavior hides the shortcut; interpretability exposes it.} (a) Angle error at the prediction horizon: the confounded-data model is \emph{better} on validation data and degrades once color is decorrelated from gravity. (b) Intervening on color with physics held fixed moves only the shortcut model's predictions. (c) Gravity is decodable from the shortcut model's latent on validation data (solid) but not on decorrelated data (hatched). Error bars: s.d.\ over \nSeeds{} seeds.}
@@ -256,10 +255,9 @@ On validation data the confounded-data model is \ratioValClCo$\times$ more accur
 
 Why does training prefer the shortcut so strongly? An independent check gives a precise answer. From three \emph{exact} simulator angles, a finite-difference estimator recovers gravity almost perfectly ($R^2=\idExactMean$). From angles read off $32\times32$ pixels, the same estimator fails ($R^2=\idPixelMean$), because double differencing amplifies milliradian readout error by a factor of order $1/\Delta t^2$. At this resolution gravity is barely identifiable from motion, and color is the only inexpensive route to it.
 
-\subsection{Interpretability detects the shortcut before deployment}\label{sec:exp-interp}
-\begin{table}[t]
-\centering\small
-\caption{\textbf{Interpretability evidence}, computed from training-distribution data and synthetic interventions only. Mean\,$\pm$\,s.d.\ over \nSeeds{} seeds.}\label{tab:interp}
+\subsection{Representation and use: detecting the shortcut before deployment}\label{sec:exp-interp}
+\begin{center}\small
+\captionof{table}{\textbf{Interpretability evidence}, computed from training-distribution data and synthetic interventions only. Mean\,$\pm$\,s.d.\ over \nSeeds{} seeds.}\label{tab:interp}
 \begin{tabular}{@{}llcc@{}}\toprule
 Rung & Measurement & Causal data & Confounded data \\ \midrule
 \multirow{4}{*}{L1} & probe $R^2$, gravity (validation / decorrelated) & \rtwoClgravityValMean{} / \rtwoClgravityDecMean & \rtwoCogravityValMean{} / \rtwoCogravityDecMean \\
@@ -271,7 +269,7 @@ Rung & Measurement & Causal data & Confounded data \\ \midrule
 & latent steering: color / random direction (rad) & \steerCClMean{} / \steerRClMean & \steerCCoMean{} / \steerRCoMean \\ \bottomrule
 \multicolumn{4}{@{}l}{\footnotesize $^\ast$Not meaningful, because the causal model's gravity probe has $R^2\approx0$.}
 \end{tabular}
-\end{table}
+\end{center}
 
 \Cref{tab:interp} collects the evidence a developer could obtain before deployment, using only training-distribution data and synthetic interventions. At rung L1, both models represent the dynamic state well, with angular-velocity probe $R^2$ of at least \rtwoCoomegaValMean. They differ in how they represent gravity. In the shortcut model, gravity is decodable on validation data ($R^2=\rtwoCogravityValMean$), but its probe direction is nearly parallel to the color probe (cosine \cosGRCoMean) and collapses on decorrelated data ($R^2=\rtwoCogravityDecMean$). Read directly from training data, this says that \emph{the model's gravity variable is a color variable}. The causal model, by contrast, has no gravity variable at all, neither linearly nor nonlinearly decodable, which is consistent with the identifiability result above.
 
@@ -279,17 +277,18 @@ At rung L2, swapping the red and blue channels of the input maps $r$ to $1-r$ an
 
 The same table contains a warning. Steering the latent along the probed color direction, by an amount that changes probed redness by $\pm0.5$, leaves the predicted motion essentially unchanged: \steerCCoMean{} rad, no more than a random direction of equal norm (\steerRCoMean{} rad). A probe-based account would conclude that color is not used, which the input intervention has just shown to be false. Decodability and use have come apart, as amnesic probing showed in language models~\citep{elazar2021amnesic}.
 
+\subsection{Localization: where the shortcut lives}\label{sec:exp-loc}
 \begin{figure}[t]
 \centering\includegraphics[width=0.92\linewidth]{fig_localize.pdf}
 \caption{\textbf{Where the color shortcut lives} (confounded models, \nSeeds{} seeds). Paired patching adds part of the color-induced latent change $\Delta z=z(\text{flipped})-z$ to the original latent. (a) Patching the top-$k$ principal directions of $\Delta z$, fit on separate windows, transfers almost the whole effect by $k=4$; random $k$-dimensional subspaces do not. The color-probe direction (stars) transfers almost nothing. (b) The same patches against the fraction of $\|\Delta z\|$ they carry. The principal directions lie near the diagonal and random subspaces slightly below it, while the probe direction falls far below it: it carries part of the latent change but almost none of its effect.}
 \label{fig:localize}
 \end{figure}
 
-Where, then, does the shortcut live? Paired patching answers this more precisely than steering~\citep{zhang2024patching}. For each window we encode the original input and its color-flipped counterpart, giving a latent change $\Delta z$ with the physics held fixed, and add a projection $P\,\Delta z$ of that change to the original latent. Patching the full $\Delta z$ reproduces the input intervention exactly (\locFullMean{} rad). Patching only its component along the color-probe direction transfers \locProbeEffR\% of the effect, although that component carries \locProbeNormR\% of the latent change's norm (\cref{fig:localize}). In contrast, the color change is itself nearly two-dimensional: its top two principal directions, fit on held-out windows, carry \locPcaTwoNormR\% of its norm and transfer \locPcaTwoEffR\% of the effect, and four directions transfer \locPcaFourEffR\%, against \locRandFourEffR\% for random four-dimensional subspaces. The probe direction is nearly orthogonal to this subspace (absolute cosine with the first principal direction \locCosR).
+If the probe direction does not carry the shortcut, what does? Paired patching answers this more precisely than steering~\citep{zhang2024patching}. For each window we encode the original input and its color-flipped counterpart, giving a latent change $\Delta z$ with the physics held fixed, and add a projection $P\,\Delta z$ of that change to the original latent. Patching the full $\Delta z$ reproduces the input intervention exactly (\locFullMean{} rad). Patching only its component along the color-probe direction transfers \locProbeEffR\% of the effect, although that component carries \locProbeNormR\% of the latent change's norm (\cref{fig:localize}). In contrast, the color change is itself nearly two-dimensional: its top two principal directions, fit on held-out windows, carry \locPcaTwoNormR\% of its norm and transfer \locPcaTwoEffR\% of the effect, and four directions transfer \locPcaFourEffR\%, against \locRandFourEffR\% for random four-dimensional subspaces. The probe direction is nearly orthogonal to this subspace (absolute cosine with the first principal direction \locCosR).
 
 The shortcut is therefore low-rank and localizable, but it is localized by the causal difference that an intervention produces, not by the direction along which color is most decodable. The ridge probe finds a direction that predicts redness well but along which the color change is small, while the dynamics responds to the directions along which the change is large. The effect transferred by a subspace roughly tracks the share of $\|\Delta z\|$ it carries, so this result locates where color enters the latent state rather than a mechanism inside the predictor. Partial patches can also move latents away from their natural distribution~\citep{grant2025divergent}, which is why we report full-donor and identity controls alongside them. These results were first observed in a pilot by collaborators and reproduced here independently. They are the clearest illustration in this paper of why \cref{fig:ladder} separates L1 from L2: the readout a probe finds and the variable a predictor uses can be nearly orthogonal.
 
-\subsection{Planning amplifies model error}\label{sec:exp-plan}
+\subsection{Optimization: planning amplifies model error}\label{sec:exp-plan}
 \begin{figure}[t]
 \centering\includegraphics[width=\linewidth]{fig_planner.pdf}
 \caption{\textbf{Planning against a world model is optimistic.} (a) A planner picks, among $N$ candidate situations, the one whose \emph{predicted} cost is lowest. Predicted cost (dashed) tracks the best achievable cost (dotted), but realized cost (solid) plateaus. (b) Optimism, realized minus predicted cost, grows with $N$ for both models. (c) For unbiased Gaussian errors, Monte Carlo optimism matches the closed form of \cref{prop:optimism}. Bands: s.d.\ over \nSeeds{} seeds.}
@@ -300,7 +299,7 @@ To test \cref{prop:optimism}, we place the trained models inside a planner. The 
 
 By its own account the model chooses well. Its predicted cost falls to \plPredClMean{} rad at $N=\plNmax$, tracking the best achievable cost of \plBestMean{} rad almost exactly. The realized cost tells a different story. It plateaus at \plRealClMean{} rad for the causal model and \plRealCoMean{} rad for the shortcut model, \plRatio$\times$ worse than predicted. The optimism grows from \plOptOneClMean{} rad at $N=1$ to \plOptClMean{} rad at $N=\plNmax$ for the causal model, and to \plOptCoMean{} rad for the shortcut model. The shortcut model realizes a higher cost than the causal model for every $N$ between 2 and 16 in every seed; at larger $N$ the two converge, and in one seed the ordering reverses. None of this is visible in held-out loss, which is evaluated, in effect, at $N=1$. For unbiased Gaussian errors the closed form of \cref{prop:optimism} is exact: at $N=1024$ the Monte Carlo optimism is \gcMC$\sigma$, against \gcExact$\sigma$ predicted.
 
-\subsection{One can monitor only what the model represents}\label{sec:exp-monitor}
+\subsection{Diagnosis and confidence: one can monitor only what the model represents}\label{sec:exp-monitor}
 A natural use of interpretability at deployment time is runtime monitoring: flagging, before the agent acts, inputs on which the world model is likely to be wrong. We evaluated four scores available before acting. Two measure novelty: nearest-neighbor distance in pixel space, and Mahalanobis distance in latent space~\citep{lee2018mahalanobis}. Two read the model's own variables: a range check on the probed gravity estimate, and a kinematic-consistency score that compares the acceleration the model imagines, decoded by probes from its latent rollout, with the acceleration visible in its input. All four are close to chance under out-of-range gravity (best AUROC \aucClGKnnMean; \cref{app:monitor}), whereas a lagged one-step residual, which needs the next observation and so arrives too late to prevent an action, reaches \aucClGLagMean.
 
 The probe-based monitors fail for the reason that \cref{sec:exp-interp} exposed: the causal model has no gravity variable to read. We regard this negative result as support for the thesis rather than a weakening of it. A monitor built on a model's internal variables is only as good as the model's representation of the variables that matter. Physical world models should therefore be built so that safety-relevant parameters are explicitly represented, and verified at rungs L1 and L2 to represent them, before monitors are built on top of them.
@@ -351,7 +350,7 @@ The pendulum is integrated with semi-implicit Euler using 10 substeps per frame,
 
 \section{Triangulation}\label{app:triangulation}
 Each headline claim was re-derived with an independent method. Physics oracles are computed by the simulator and cannot be influenced by any training choice. Each model's error matches the oracle corresponding to the hypothesis its internals suggest it holds: mean gravity for the causal model, and gravity read from color for the shortcut model.
-\begin{table}[h]\centering\small
+\begin{center}\small
 \begin{tabular}{@{}llc@{}}\toprule
 Check & Measurement & Value \\ \midrule
 Argmax-pixel readout & causal / confounded, validation (rad) & \triArgClValMean{} / \triArgCoValMean \\
@@ -362,15 +361,15 @@ Gravity identifiability ($R^2$) & exact angles / pixel readout & \idExactMean{} 
 Dose-response, shortcut (rad) & $\Delta r=0.05,0.1,0.2,0.3$ & \doseACoMean, \doseBCoMean, \doseCCoMean, \doseDCoMean \\
 Dose-response, causal (rad) & $\Delta r=0.3$ & \doseDClMean \\ \bottomrule
 \end{tabular}
-\caption{Triangulation, means over \nSeeds{} seeds.}
-\end{table}
+\captionof{table}{Triangulation, means over \nSeeds{} seeds.}
+\end{center}
 
 \section{Additional results}\label{app:monitor}
-\begin{figure}[h]
+\begin{figure}[t]
 \centering\includegraphics[width=0.62\linewidth]{fig_monitor.pdf}
 \caption{Runtime-monitor AUROC, shifted against training-distribution inputs. All scores except the lagged residual ($\dagger$) are available before acting. The dashed line marks chance.}
 \end{figure}
-\begin{table}[h]\centering\small
+\begin{center}\small
 \begin{tabular}{@{}lcc@{}}\toprule
 Angle error at $t{+}H$ (rad) & Causal data & Confounded data \\ \midrule
 Validation & \errClVal & \errCoVal \\
@@ -378,8 +377,8 @@ Color decorrelated & \errClDec & \errCoDec \\
 OOD gravity & \errClOodG & \errCoOodG \\
 OOD damping & \errClOodD & \errCoOodD \\ \bottomrule
 \end{tabular}
-\caption{Behavioral evaluation, mean\,$\pm$\,s.d.\ over \nSeeds{} seeds.}
-\end{table}
+\captionof{table}{Behavioral evaluation, mean\,$\pm$\,s.d.\ over \nSeeds{} seeds.}
+\end{center}
 
 \section{Reproducibility}\label{app:repro}
 All code, per-seed results, checkpoints and the scripts that generate every number and figure are released. No number in the paper is typed by hand; each is a macro generated from stored results. Every empirical claim is an executable check that must hold in every seed, and a from-scratch retraining reproduces the stored metrics exactly. During development this suite found and corrected an unseeded weight initialization and an overstated claim about readout accuracy. A complete earlier run with unseeded initialization independently reproduces every headline ratio. The full pipeline runs on two CPU cores in about an hour.

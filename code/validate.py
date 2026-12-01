@@ -52,6 +52,16 @@ if os.path.exists("results/planner.json"):
     check("C12", "Monte Carlo optimism matches closed form sigma*E[max] within 1% (Gaussian errors)",
           {0: max(abs(G[k]["monte_carlo"] - G[k]["exact_E_max"]) / max(G[k]["exact_E_max"], 1e-9) for k in G if k != "1")}, lambda v: v < 0.01)
 
+if os.path.exists("results/localize.json"):
+    L = json.load(open("results/localize.json")); LR = {s: L["runs"][f"confounded_s{s}"] for s in seeds}
+    check("C13", "Paired patch along the color-probe direction transfers < 10% of the color effect (confounded)",
+          {s: r["probe"]["effect_fraction"] for s, r in LR.items()}, lambda v: v < 0.10)
+    check("C14", "Probe direction is disproportionately inert: effect fraction < 1/2 of its norm fraction",
+          {s: r["probe"]["effect_fraction"] / r["probe"]["norm_fraction"] for s, r in LR.items()}, lambda v: v < 0.5)
+    check("C15", "Held-out top-4 PCs of the color-induced latent change transfer > 90% of the effect; random 4-dim < 25%",
+          {s: f"{r['pca']['4']['effect_fraction']:.2f}/{r['rand']['4']['effect_fraction']:.2f}" for s, r in LR.items()},
+          lambda v: float(v.split('/')[0]) > 0.9 and float(v.split('/')[1]) < 0.25)
+
 # determinism: an independent re-run of confounded seed 0 must reproduce the stored metrics
 if os.path.exists("rerun/confounded_s0.json"):
     a, b = json.load(open("results/confounded_s0.json")), json.load(open("rerun/confounded_s0.json"))

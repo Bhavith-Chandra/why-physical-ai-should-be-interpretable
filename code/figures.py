@@ -108,5 +108,26 @@ def fig_monitor():
     ax.grid(axis="y", visible=False)
     fig.savefig(f"{OUT}/fig_monitor.pdf", bbox_inches="tight"); plt.close(fig)
 
+
+# --- Figure: paired color patching (where the shortcut lives)
+def fig_localize():
+    L = json.load(open("results/localize.json")); K = L["ks"]; S = [k for k in L["runs"] if k.startswith("confounded")]
+    fig, ax = plt.subplots(1, 2, figsize=(W, 1.85), gridspec_kw={"wspace": 0.42})
+    for key, c, lab, mk in [("pca", RED, "top-$k$ PCs of $\\Delta z$ (held out)", "o"), ("rand", GREY, "random $k$-dim subspace", "s")]:
+        e = np.array([[L["runs"][s][key][str(k)]["effect_fraction"] for k in K] for s in S])
+        n = np.array([[L["runs"][s][key][str(k)]["norm_fraction"] for k in K] for s in S])
+        ax[0].plot(K, e.mean(0), "-"+mk, color=c, ms=3, lw=1, label=lab); ax[0].fill_between(K, e.min(0), e.max(0), color=c, alpha=0.15, lw=0)
+        ax[1].scatter(n.flatten(), e.flatten(), s=9, color=c, alpha=0.7, label=lab.split(" (")[0], edgecolor="none")
+    pe = [L["runs"][s]["probe"]["effect_fraction"] for s in S]; pn = [L["runs"][s]["probe"]["norm_fraction"] for s in S]
+    ax[0].scatter([1]*len(pe), pe, marker="*", s=40, color=BLUE, zorder=5, label="color-probe direction")
+    ax[1].scatter(pn, pe, marker="*", s=45, color=BLUE, zorder=5, label="color-probe direction")
+    ax[1].plot([0, 1], [0, 1], ":", color="k", lw=0.7)
+    ax[0].set_xscale("log", base=2); ax[0].set_xticks(K, [str(k) for k in K]); ax[0].set_ylim(-0.05, 1.15)
+    ax[0].set_xlabel("patched subspace dimension $k$"); ax[0].set_ylabel("fraction of color effect"); ax[0].legend(loc="center right", fontsize=6.2)
+    ax[1].set_xlabel("fraction of $\\|\\Delta z\\|$ patched"); ax[1].set_ylabel("fraction of color effect"); ax[1].set_xlim(-0.02, 1.02); ax[1].set_ylim(-0.05, 1.15)
+    ax[1].legend(loc="upper left", fontsize=6.2)
+    label(ax[0], "(a) effect vs. subspace rank"); label(ax[1], "(b) effect vs. patched norm")
+    fig.savefig(f"{OUT}/fig_localize.pdf", bbox_inches="tight"); plt.close(fig)
+
 if __name__ == "__main__":
-    fig_frames(); fig_main(); fig_planner(); fig_monitor(); print("figures written")
+    fig_frames(); fig_main(); fig_planner(); fig_monitor(); fig_localize(); print("figures written")

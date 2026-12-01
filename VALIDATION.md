@@ -23,7 +23,10 @@ Seeds: [0, 1, 2, 3, 4]. Each claim must hold in **every** seed.
 | C10 | Planning optimism increases with N for both models (N=1 -> N=max, every seed) | PASS | s0=0.142, s1=0.138, s2=0.0828, s3=0.0992, s4=0.105 |
 | C11 | Under planning, shortcut model realizes higher cost than causal for N in 2..16 | PASS | s0=0.0153, s1=0.0151, s2=0.0129, s3=0.00692, s4=0.0155 |
 | C12 | Monte Carlo optimism matches closed form sigma*E[max] within 1% (Gaussian errors) | PASS | s0=0.00718 |
+| C13 | Paired patch along the color-probe direction transfers < 10% of the color effect (confounded) | PASS | s0=0.0652, s1=0.0316, s2=0.0247, s3=0.0471, s4=0.016 |
+| C14 | Probe direction is disproportionately inert: effect fraction < 1/2 of its norm fraction | PASS | s0=0.308, s1=0.188, s2=0.208, s3=0.297, s4=0.236 |
+| C15 | Held-out top-4 PCs of the color-induced latent change transfer > 90% of the effect; random 4-dim < 25% | PASS | s0=0.96/0.13, s1=0.93/0.17, s2=0.94/0.17, s3=1.01/0.20, s4=0.99/0.17 |
 | D1 | Bit-level rerun of confounded s0 reproduces all metrics (max |diff| < 1e-6) | PASS | s0=0 |
 | P1 | numbers.tex regenerated from results is identical to the committed one | PASS | s0=1 |
 
-**21/21 claims pass.**
+**24/24 claims pass.**

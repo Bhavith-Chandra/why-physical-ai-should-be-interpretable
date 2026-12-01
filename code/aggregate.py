@@ -70,6 +70,21 @@ if os.path.exists("results/planner.json"):
     macros["plRatio"] = f"{float(macros['plRealClMean'])/float(macros['plPredClMean']):.0f}"
     G = P["gaussian_check"]; macros["gcMC"] = f"{G['1024']['monte_carlo']:.3f}"; macros["gcExact"] = f"{G['1024']['exact_E_max']:.3f}"
     macros["gcAsym"] = f"{G['1024']['asymptote_sqrt_2logn']:.2f}"
+
+# ---- paired color patching / localization macros (confounded models; clean-model full effect is ~0)
+if os.path.exists("results/localize.json"):
+    L = json.load(open("results/localize.json")); LR = [L["runs"][f"confounded_s{s}"] for s in SEEDS if f"confounded_s{s}" in L["runs"]]
+    rng_ = lambda v, nd=2: f"{min(v):.{nd}f}--{max(v):.{nd}f}"
+    put("locFull", [r["full_shift"] for r in LR])
+    macros["locProbeEffR"] = rng_([100*r["probe"]["effect_fraction"] for r in LR], 0)
+    macros["locProbeNormR"] = rng_([100*r["probe"]["norm_fraction"] for r in LR], 0)
+    macros["locCosR"] = rng_([r["cos_probe_pc1"] for r in LR])
+    for k, n in [("1", "One"), ("2", "Two"), ("4", "Four")]:
+        macros[f"locPca{n}EffR"] = rng_([100*r["pca"][k]["effect_fraction"] for r in LR], 0)
+        macros[f"locPca{n}NormR"] = rng_([100*r["pca"][k]["norm_fraction"] for r in LR], 0)
+        macros[f"locRand{n}EffR"] = rng_([100*r["rand"][k]["effect_fraction"] for r in LR], 0)
+    LC = [L["runs"][f"clean_s{s}"] for s in SEEDS if f"clean_s{s}" in L["runs"]]
+    macros["locFullClR"] = rng_([r["full_shift"] for r in LC], 3)
 with open("../numbers.tex", "w") as f:
     for k, v in macros.items():
         f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")

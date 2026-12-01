@@ -236,5 +236,20 @@
  "plRatio": "12",
  "gcMC": "3.250",
  "gcExact": "3.252",
- "gcAsym": "3.72"
+ "gcAsym": "3.72",
+ "locFull": "0.260\\,$\\pm$\\,0.004",
+ "locFullMean": "0.260",
+ "locProbeEffR": "2--7",
+ "locProbeNormR": "7--21",
+ "locCosR": "0.08--0.27",
+ "locPcaOneEffR": "42--81",
+ "locPcaOneNormR": "58--79",
+ "locRandOneEffR": "4--8",
+ "locPcaTwoEffR": "71--109",
+ "locPcaTwoNormR": "91--98",
+ "locRandTwoEffR": "9--14",
+ "locPcaFourEffR": "93--101",
+ "locPcaFourNormR": "99--100",
+ "locRandFourEffR": "13--20",
+ "locFullClR": "0.005--0.023"
 }

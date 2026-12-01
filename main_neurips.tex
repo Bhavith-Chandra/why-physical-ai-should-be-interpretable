@@ -229,7 +229,7 @@ Why is the shortcut preferred? Triangulation (\cref{app:triangulation}) gives a 
 
 \textbf{What the latent causes (L2).} Swapping the red and blue channels ($r\to1-r$, physics fixed) moves the shortcut model's prediction by \intShiftCoMean{} rad, \ratioIntCoCl$\times$ the causal model's \intShiftClMean{} rad (\cref{fig:main}b). Fitting $\ddot\theta=-g\sin\theta-b\dot\theta$ to each model's own rollouts recovers the gravity it \emph{behaves as if it believes}. Under the intervention, this shifts by \intGimpCoMean{} per unit redness in the shortcut model, close to the full width (8) of the training range of gravity, and by \intGimpClMean{} in the causal model. This is \cref{prop:sep} observed in trained networks, and graded interventions give a monotone dose-response (\cref{app:triangulation}).
 
-\textbf{Decodable is not the same as used.} Steering $z$ along the probed color direction (changing probed redness by $\pm0.5$) leaves predicted motion essentially unchanged: \steerCCoMean{} rad, no more than a random direction of equal norm (\steerRCoMean{} rad). The dynamics module reads color through a feature that a linear probe does not isolate, reproducing in a world model the gap between decodability and use documented by amnesic probing~\citep{elazar2021amnesic}. A certification argument resting on probes alone would be unsound, which is why \cref{tab:levels} separates L1 from L2.
+\textbf{Decodable is not the same as used.} Steering $z$ along the probed color direction leaves predicted motion unchanged (\steerCCoMean{} rad, no more than a random direction, \steerRCoMean{} rad). Paired patching locates the shortcut precisely~\citep{zhang2024patching}. We add to the original latent a projection of the color-induced change $\Delta z$ (physics fixed). The probe component carries \locProbeNormR\% of $\|\Delta z\|$ but transfers only \locProbeEffR\% of the effect. The top two principal directions of $\Delta z$ (fit on held-out windows) carry \locPcaTwoNormR\% of its norm and transfer \locPcaTwoEffR\%; four transfer \locPcaFourEffR\%, against \locRandFourEffR\% for random four-dimensional subspaces (\cref{app:localize}). The shortcut is low-rank, but it is localized by the causal difference, not by the decodable direction, which is nearly orthogonal to it (absolute cosine \locCosR). A certification argument resting on probes alone would be unsound, which is why \cref{tab:levels} separates L1 from L2.
 
 \subsection{Planning amplifies model error}\label{sec:exp-plan}
 \begin{figure}[t]
@@ -265,7 +265,7 @@ Runtime monitors should flag, \emph{before} the agent acts, inputs on which the 
 An agent that acts by consulting a world model is only as trustworthy as that model's beliefs about how the world works, and those beliefs cannot be read off its accuracy. A world model can be more accurate on everything that was tested and still wrong about the world; a planner that optimizes against it will find where it is wrong; and in the physical world those situations are rare, consequential and irreversible. Verifying a world model's beliefs requires examining the variables it represents and testing what they cause. That is why physical AI must be interpretable, and why the interpretability it needs must be causal.
 
 \section*{Broader impact}
-This work argues for stronger verification of physical AI before deployment, which we expect to reduce harm from autonomous systems. A risk is that interpretability evidence is over-trusted: probes can mislead (\cref{sec:exp-interp}), and an audit at one level should not be presented as evidence at a higher one. Our experiments involve only simulation.
+This work argues for stronger verification of physical AI before deployment, which we expect to reduce harm from autonomous systems. A risk is that interpretability evidence is over-trusted: probes can mislead (\cref{sec:exp-interp}), and an audit at one level should not be presented as evidence at a higher one. Our experiments involve only simulation. Interpretability complements, and does not replace, testing, uncertainty estimation and safety filters~\citep{wabersich2021filter}.
 
 {\small
 \bibliographystyle{plainnat}
@@ -314,6 +314,12 @@ OOD damping & \errClOodD & \errCoOodD \\ \bottomrule
 \end{tabular}
 \caption{Behavioral evaluation, mean\,$\pm$\,s.d.\ over \nSeeds{} seeds.}
 \end{table}
+
+\section{Paired color patching}\label{app:localize}
+\begin{figure}[h]
+\centering\includegraphics[width=0.9\linewidth]{fig_localize.pdf}
+\caption{Fraction of the color effect transferred by patching subspaces of $\Delta z$ (confounded models). Stars: color-probe direction. Partial patches can leave the natural latent distribution~\citep{grant2025divergent}; full-donor and identity controls are reported in the released code.}
+\end{figure}
 
 \section{Reproducibility}\label{app:repro}
 All code, per-seed results, checkpoints and the scripts that generate every number and figure are released. No number in the paper is typed by hand: each is a macro generated from stored results. Every empirical claim is an executable check that must hold in \emph{every} seed. A from-scratch retraining reproduces the stored metrics exactly (maximum difference 0). The suite found and corrected an unseeded weight initialization and an overstated readout-accuracy claim during development. A full earlier run with unseeded initialization independently reproduces every headline ratio. Everything runs on two CPU cores in about an hour.

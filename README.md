@@ -19,6 +19,7 @@ All values are means over 5 seeds. Every value below is generated from `code/res
 | Intervention on color, physics held fixed | moves the shortcut model's predictions **19×** more |
 | Gravity probe vs. color probe in the shortcut model | cosine **1.00**: its gravity variable is a color variable |
 | Planner choosing among 64 candidates | realized cost is **12×** the predicted cost |
+| Paired color patching (shortcut models) | the color-probe direction transfers **2–7%** of the color effect; the top 4 principal directions of the color-induced latent change transfer **93–101%** (random 4-dim: 13–20%) |
 
 ## Repository structure
 
@@ -39,6 +40,7 @@ All values are means over 5 seeds. Every value below is generated from `code/res
     ├── posthoc.py            Probe geometry and latent steering
     ├── triangulate.py        Independent re-derivation of each headline claim
     ├── planner.py            Planner experiment and Monte Carlo check
+    ├── localize.py           Paired color patching: which latent subspace carries the shortcut
     ├── kinematic_monitor.py  Probe-based runtime monitor
     ├── aggregate.py          results/*.json -> numbers.tex
     ├── figures.py            results/*.json -> fig_*.pdf
@@ -83,6 +85,7 @@ make all
 | Probe geometry and latent steering | `make posthoc` | `code/results/posthoc.json` | ~2 min |
 | Triangulation | `make triangulate` | `code/results/triangulation.json` | ~10 min |
 | Planner experiment | `make planner` | `code/results/planner.json` | ~3 min |
+| Paired color patching | `make localize` | `code/results/localize.json` | ~5 min |
 | Numbers and figures | `make aggregate` | `numbers.tex`, `fig_*.pdf` | <1 min |
 | Claim validation | `make validate` | `VALIDATION.md` | ~3 min |
 | Paper | `make paper` | `main.pdf`, `main_neurips.pdf` | <1 min |

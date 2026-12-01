@@ -2,9 +2,9 @@
 SEEDS ?= 0 1 2 3 4
 PY ?= python
 
-.PHONY: all train posthoc triangulate planner aggregate validate paper smoke clean-rerun
+.PHONY: all train posthoc triangulate planner localize aggregate validate paper smoke clean-rerun
 
-all: train posthoc triangulate planner aggregate validate paper
+all: train posthoc triangulate planner localize aggregate validate paper
 
 train:
 	cd code && for s in $(SEEDS); do for m in clean confounded; do \
@@ -19,6 +19,9 @@ triangulate:
 
 planner:
 	cd code && $(PY) planner.py
+
+localize:
+	cd code && $(PY) localize.py
 
 aggregate:
 	cd code && $(PY) aggregate.py && $(PY) figures.py

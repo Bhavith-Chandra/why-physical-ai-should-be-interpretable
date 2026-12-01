@@ -7,7 +7,8 @@
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
 \usepackage[capitalize,noabbrev]{cleveref}
 \usepackage{enumitem,needspace}
-\usepackage{tikz}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.17}
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric}
 \setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -35,52 +36,8 @@ Physical AI systems increasingly act by consulting a learned world model: they i
 %=====================================================================
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[
-  v/.style={circle, draw, thick, minimum size=0.62cm, inner sep=0pt, font=\small},
-  obs/.style={v, fill=black!8},
-  hid/.style={v, dashed},
-  ar/.style={-{Stealth[length=1.8mm]}, thick},
-  arb/.style={ar, cblue}, arr/.style={ar, cred},
-  pt/.style={font=\footnotesize\bfseries, anchor=west},
-  note/.style={font=\scriptsize, align=center, text width=3.9cm}]
-% ---------- panel (a): data-generating process during training
-\begin{scope}
-\node[pt] at (-1.05,1.55) {(a) Training data};
-\node[v] (g) at (0,0.8) {$g$};
-\node[v] (c) at (0,-0.4) {$c$};
-\node[v] (q) at (1.5,0.8) {$q$};
-\node[obs] (o) at (1.5,-0.4) {$o$};
-\draw[ar] (g) -- (q); \draw[ar] (q) -- (o); \draw[ar] (c) -- (o);
-\draw[thick, densely dotted, cgrey] (g) to[bend right=40] node[left, font=\scriptsize, text=cgrey]{corr.} (c);
-\node[note] at (0.75,-1.35) {gravity $g$ drives motion $q$;\\ color $c$ only changes appearance,\\ but correlates with $g$ in the data};
-\end{scope}
-% ---------- panel (b): two learned routes, identical validation error
-\begin{scope}[xshift=4.6cm]
-\node[pt] at (-0.95,1.55) {(b) Two learned world models};
-\node[obs] (o2) at (0,0.2) {$o$};
-\node[v, draw=cblue, text=cblue] (m) at (1.45,0.85) {$\hat g$};
-\node[v, draw=cred, text=cred] (s) at (1.45,-0.45) {$\hat g$};
-\draw[arb] (o2) -- node[above=1pt, sloped, font=\scriptsize, pos=0.45]{motion} (m);
-\draw[arr] (o2) -- node[below=1pt, sloped, font=\scriptsize, pos=0.45]{color} (s);
-\node[font=\scriptsize, cblue, anchor=west] at (1.85,0.85) {causal};
-\node[font=\scriptsize, cred, anchor=west] at (1.85,-0.45) {shortcut};
-\node[note] at (0.95,-1.35) {validation error: {\color{cblue}\errClValMean} vs.\ {\color{cred}\errCoValMean} rad\\ $\Rightarrow$ validation selects the {\color{cred}shortcut}};
-\end{scope}
-% ---------- panel (c): deployment / intervention
-\begin{scope}[xshift=9.15cm]
-\node[pt] at (-0.95,1.55) {(c) Deployment, do($c$)};
-\node[v] (g3) at (0,0.8) {$g$};
-\node[v, fill=cred!15] (c3) at (0,-0.4) {$c$};
-\node[v] (q3) at (1.45,0.8) {$q$};
-\node[obs] (o3) at (1.45,-0.4) {$o$};
-\draw[ar] (g3) -- (q3); \draw[ar] (q3) -- (o3); \draw[ar] (c3) -- (o3);
-\draw[thick, densely dotted, cgrey] (g3) to[bend right=40] coordinate[pos=0.5] (mid3) (c3);
-\draw[very thick, cred] ($(mid3)+(-0.14,0.14)$) -- ++(0.28,-0.28); \draw[very thick, cred] ($(mid3)+(-0.14,-0.14)$) -- ++(0.28,0.28);
-\node[font=\scriptsize, text=cred, anchor=east] at ($(mid3)+(-0.18,0)$) {do($c$)};
-\node[note] at (0.7,-1.35) {correlation broken:\\ shortcut error {\color{cred}$\times$\ratioDecVal}; causal unchanged.\\ Interpretability flags it \emph{before} deployment};
-\end{scope}
-\end{tikzpicture}
-\caption{\textbf{The core problem.} (a) In any finite dataset, appearance (color $c$) can correlate with physics (gravity $g$). (b) A world model can infer $g$ from motion (causal) or from color (shortcut). On the training distribution both fit the data, and the shortcut is \emph{more} accurate because it is easier to learn (\cref{sec:exp-val}). (c) Once the correlation breaks, the shortcut fails. Behavioral evaluation cannot tell the two apart beforehand (\cref{prop:indist}); interventions on the model's variables can (\cref{prop:sep}).}
+\resizebox{\linewidth}{!}{\input{fig_teaser.tex}}
+\caption{\textbf{The core problem.} (a) Appearance can correlate with physics in training data: the bob's color $c$ tracks gravity $g$ (actual model inputs). (b) A world model can infer $g$ from motion or from color; the shortcut is \emph{more} accurate on validation data, so validation selects it (\cref{sec:exp-val}). (c) With colors reversed and physics unchanged, the shortcut fails; an intervention on color exposes it in advance. Means over \nSeeds{} seeds.}
 \label{fig:teaser}
 \end{figure}
 
@@ -122,9 +79,9 @@ When an agent acts by consulting a world model, \emph{every decision inherits th
 \draw[ar] (cost) |- node[pos=0.22, right, font=\scriptsize]{$\hat C(a)$} (actor);
 \draw[ar] (actor.north) -- node[left, font=\scriptsize]{candidate $a$} (wm.south);
 \draw[ar] (actor.west) -| node[pos=0.3, below, font=\scriptsize]{executed $\hat a$} (world.south);
-\node[lens, above=0.4cm of $(perc)!0.5!(wm)$, text width=7.3cm] (L) {\textbf{Interpretability:} read the latent $z$ and test what it \emph{encodes} (L1);\\ intervene on inputs or on $z$ and measure what it \emph{causes} (L2, L3)};
-\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}] (L.south -| perc) -- (perc.north);
-\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}] (L.south -| wm) -- (wm.north);
+\node[lens, above=0.85cm of $(perc)!0.5!(wm)$, text width=7.3cm] (L) {\textbf{Interpretability:} read the latent $z$ and test what it \emph{encodes} (L1);\\ intervene on inputs or on $z$ and measure what it \emph{causes} (L2, L3)};
+\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}] (L.south -| perc) -- ([yshift=1pt]perc.north);
+\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}] (L.south -| wm) -- ([yshift=1pt]wm.north);
 \node[font=\scriptsize, text=cred, align=center, below=0.08cm of actor] {searches for the model's errors (\cref{prop:optimism})};
 \end{tikzpicture}
 \caption{\textbf{A world-model-based agent}, following~\citep{lecun2022path}. Every executed action results from a search against the world model's predictions, so the agent's behavior inherits the model's beliefs, including its errors. Interpretability inspects the latent state $z$ shared by perception and prediction.}

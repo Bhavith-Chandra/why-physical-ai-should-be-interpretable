@@ -40,6 +40,13 @@ Machines that act in the physical world increasingly do so by consulting a learn
 %=====================================================================
 \section{Introduction}
 %=====================================================================
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{fig_teaser.tex}}
+\caption{\textbf{The core problem.} (a) In any finite dataset, appearance can correlate with physics: here the bob's color $c$ tracks gravity $g$ (actual model inputs). (b) A world model can infer $g$ from motion (causal) or from color (shortcut). On held-out data from the training distribution the shortcut is \emph{more} accurate, so validation selects it. (c) When colors are reversed and the physics is unchanged, the shortcut model fails. Intervening on color with physics held fixed exposes it in advance. Values are means over \nSeeds{} seeds (\cref{sec:experiments}).}
+\label{fig:teaser}
+\end{figure}
+
 A robot reaching for a cup, a car merging onto a highway and a drone landing in wind face the same problem: they must choose an action now whose consequences unfold later, in a world they only partially observe. Animals solve this problem with an internal model of how the world works, which lets them anticipate the outcome of an action before taking it. A growing fraction of machine intelligence is built the same way. A \emph{world model} is trained to predict how the world evolves, and the agent acts by consulting it~\citep{sutton1991dyna,ha2018world,lecun2022path,hafner2023dreamerv3}. Joint-embedding predictive architectures~\citep{assran2023ijepa,assran2025vjepa2}, generative world simulators~\citep{bruce2024genie,nvidia2025cosmos} and vision-language-action policies~\citep{brohan2023rt2,kim2024openvla,black2024pi0} are different routes toward the same structure.
 
 This design has a consequence that is easy to state and easy to underestimate. When an agent acts by consulting a world model, every decision it makes inherits the model's beliefs about how the world works. If the model believes that braking distance depends on the color of the road rather than on its wetness, the agent will act on that belief, consistently and confidently, in exactly the situations where it is false. The question of whether such an agent can be trusted therefore reduces, to a large extent, to a question about its world model: \emph{what does the model believe, and why?}
@@ -72,9 +79,9 @@ The remainder of the paper develops this argument in order. \Cref{sec:agent} des
 \draw[ar] (cost) |- node[pos=0.22, right, font=\footnotesize]{$\hat C(a)$} (actor);
 \draw[ar] (actor.north) -- node[left, font=\footnotesize]{candidate $a$} (wm.south);
 \draw[ar] (actor.west) -| node[pos=0.3, below, font=\footnotesize]{executed $\hat a$} (world.south);
-\node[lens, above=0.45cm of $(perc)!0.5!(wm)$, text width=8.2cm] (L) {\textbf{Interpretability:} read the latent $z$ and test what it \emph{encodes};\\ intervene on inputs or on $z$ and measure what it \emph{causes}};
-\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}] (L.south -| perc) -- (perc.north);
-\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}] (L.south -| wm) -- (wm.north);
+\node[lens, above=0.95cm of $(perc)!0.5!(wm)$, text width=8.2cm] (L) {\textbf{Interpretability:} read the latent $z$ and test what it \emph{encodes};\\ intervene on inputs or on $z$ and measure what it \emph{causes}};
+\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}, shorten >=1pt] (L.south -| perc) -- (perc.north);
+\draw[cred, thick, densely dashed, -{Stealth[length=1.8mm]}, shorten >=1pt] (L.south -| wm) -- (wm.north);
 \node[font=\footnotesize, text=cred, below=0.08cm of actor] {minimization searches for the model's errors (\cref{sec:optimization})};
 \end{tikzpicture}
 \caption{\textbf{A world-model-based agent}, following~\citep{lecun2022path}. Every executed action results from a search against the world model's predictions, so the agent's behavior inherits the model's beliefs, including its errors. Interpretability inspects the latent state $z$ shared by perception and prediction.}
@@ -95,56 +102,7 @@ Two features of this structure carry the rest of the argument. The first is that
 This section shows that behavioral evaluation of a world-model-based agent fails in three distinct ways. The first concerns what the model has learned, the second concerns how the agent uses it, and the third concerns how much evidence testing can provide in the physical world.
 
 \subsection{The identifiability problem}\label{sec:identifiability}
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  v/.style={circle, draw, thick, minimum size=0.62cm, inner sep=0pt, font=\small},
-  obs/.style={v, fill=black!8},
-  hid/.style={v, dashed},
-  ar/.style={-{Stealth[length=1.8mm]}, thick},
-  arb/.style={ar, cblue}, arr/.style={ar, cred},
-  pt/.style={font=\footnotesize\bfseries, anchor=west},
-  note/.style={font=\scriptsize, align=center, text width=3.9cm}]
-% ---------- panel (a): data-generating process during training
-\begin{scope}
-\node[pt] at (-1.05,1.55) {(a) Training data};
-\node[v] (g) at (0,0.8) {$g$};
-\node[v] (c) at (0,-0.4) {$c$};
-\node[v] (q) at (1.5,0.8) {$q$};
-\node[obs] (o) at (1.5,-0.4) {$o$};
-\draw[ar] (g) -- (q); \draw[ar] (q) -- (o); \draw[ar] (c) -- (o);
-\draw[thick, densely dotted, cgrey] (g) to[bend right=40] node[left, font=\scriptsize, text=cgrey]{corr.} (c);
-\node[note] at (0.75,-1.35) {gravity $g$ drives motion $q$;\\ color $c$ only changes appearance,\\ but correlates with $g$ in the data};
-\end{scope}
-% ---------- panel (b): two learned routes, identical validation error
-\begin{scope}[xshift=4.6cm]
-\node[pt] at (-0.95,1.55) {(b) Two learned world models};
-\node[obs] (o2) at (0,0.2) {$o$};
-\node[v, draw=cblue, text=cblue] (m) at (1.45,0.85) {$\hat g$};
-\node[v, draw=cred, text=cred] (s) at (1.45,-0.45) {$\hat g$};
-\draw[arb] (o2) -- node[above=1pt, sloped, font=\scriptsize, pos=0.45]{motion} (m);
-\draw[arr] (o2) -- node[below=1pt, sloped, font=\scriptsize, pos=0.45]{color} (s);
-\node[font=\scriptsize, cblue, anchor=west] at (1.85,0.85) {causal};
-\node[font=\scriptsize, cred, anchor=west] at (1.85,-0.45) {shortcut};
-\node[note] at (0.95,-1.35) {validation error: {\color{cblue}\errClValMean} vs.\ {\color{cred}\errCoValMean} rad\\ $\Rightarrow$ validation selects the {\color{cred}shortcut}};
-\end{scope}
-% ---------- panel (c): deployment / intervention
-\begin{scope}[xshift=9.15cm]
-\node[pt] at (-0.95,1.55) {(c) Deployment, do($c$)};
-\node[v] (g3) at (0,0.8) {$g$};
-\node[v, fill=cred!15] (c3) at (0,-0.4) {$c$};
-\node[v] (q3) at (1.45,0.8) {$q$};
-\node[obs] (o3) at (1.45,-0.4) {$o$};
-\draw[ar] (g3) -- (q3); \draw[ar] (q3) -- (o3); \draw[ar] (c3) -- (o3);
-\draw[thick, densely dotted, cgrey] (g3) to[bend right=40] coordinate[pos=0.5] (mid3) (c3);
-\draw[very thick, cred] ($(mid3)+(-0.14,0.14)$) -- ++(0.28,-0.28); \draw[very thick, cred] ($(mid3)+(-0.14,-0.14)$) -- ++(0.28,0.28);
-\node[font=\scriptsize, text=cred, anchor=east] at ($(mid3)+(-0.18,0)$) {do($c$)};
-\node[note] at (0.7,-1.35) {correlation broken:\\ shortcut error {\color{cred}$\times$\ratioDecVal}; causal unchanged.\\ Interpretability flags it \emph{before} deployment};
-\end{scope}
-\end{tikzpicture}
-\caption{\textbf{The core problem.} (a) In any finite dataset, appearance (color $c$) can correlate with physics (gravity $g$). (b) A world model can infer $g$ from motion (causal) or from color (shortcut). On the training distribution both fit the data, and the shortcut is \emph{more} accurate because it is easier to learn (\cref{sec:exp-shortcut}). (c) Once the correlation breaks, the shortcut fails. Behavioral evaluation cannot tell the two apart beforehand (\cref{prop:indist}); interventions on the model's variables can (\cref{prop:sep}).}
-\label{fig:teaser}
-\end{figure}
+
 
 Let the physical state be $s=(q,\lambda)$, where $q$ is the dynamic state (positions and velocities) and $\lambda$ collects physical parameters (masses, friction coefficients, gravity). Let $c$ be a \emph{nuisance}: a variable that affects appearance but not dynamics, such as color, texture, lighting or background. Observations are produced by an injective rendering function, $o=\rho(s,c)$, and the true dynamics map the current state to a future trajectory, $q_{t+1:t+H}=\Phi(q_t,\lambda)$.
 
@@ -239,29 +197,29 @@ The two definitions are deliberately separate, because neither implies the other
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-  rung/.style={draw, thick, rounded corners=2pt, minimum height=1.0cm, text width=4.0cm, align=left, font=\footnotesize, anchor=west, inner sep=4pt},
-  lab/.style={font=\footnotesize, align=left, anchor=west, text width=3.9cm}]
-\node[rung, fill=cblue!4] (r0) at (0.00,0.00) {\textbf{L0 Behavior}\\ held-out loss and success rate};
-\node[lab, text=cred] (f0) at (6.6,0.00) {shortcuts (\cref{prop:indist}); planner exploitation (\cref{prop:offsupport,prop:optimism})};
-\node[lab, text=cblue] (t0) at (10.9,0.00) {--};
+  rung/.style={draw, thick, rounded corners=2pt, minimum height=1.0cm, text width=4.1cm, align=left, font=\footnotesize, anchor=west, inner sep=4pt},
+  lab/.style={font=\footnotesize, align=left, anchor=west}]
+\node[rung, fill=cblue!4] (r0) at (0.00,0.00) {\textbf{L0 Behavior}\\ held-out loss, success rate};
+\node[lab, text=cred] (f0) at (6.9,0.00) {shortcuts; planner exploitation\\(Props.~\ref{prop:indist}, \ref{prop:offsupport}, \ref{prop:optimism})};
+\node[lab, text=cblue] (t0) at (11.6,0.00) {--};
 \draw[cgrey!60, densely dotted] (r0.east) -- (f0.west);
-\node[rung, fill=cblue!9] (r1) at (0.50,1.30) {\textbf{L1 Representation}\\ $v$ decodable from $z$ (\cref{def:rep})};
-\node[lab, text=cred] (f1) at (6.6,1.30) {decodable but unused~\citep{elazar2021amnesic}};
-\node[lab, text=cblue] (t1) at (10.9,1.30) {probes, concept discovery};
+\node[rung, fill=cblue!9] (r1) at (0.50,1.30) {\textbf{L1 Representation}\\ $v$ decodable from $z$ (Def.~\ref{def:rep})};
+\node[lab, text=cred] (f1) at (6.9,1.30) {decodable but unused~\citep{elazar2021amnesic}};
+\node[lab, text=cblue] (t1) at (11.6,1.30) {probing, concept queries};
 \draw[cgrey!60, densely dotted] (r1.east) -- (f1.west);
-\node[rung, fill=cblue!16] (r2) at (1.00,2.60) {\textbf{L2 Causal use}\\ $v$ used; nuisance $c$ not (\cref{def:use})};
-\node[lab, text=cred] (f2) at (6.6,2.60) {wrong hypothesis class; linear edits miss nonlinear features};
-\node[lab, text=cblue] (t2) at (10.9,2.60) {intervention and counterfactual replay, causal tracing};
+\node[rung, fill=cblue!16] (r2) at (1.00,2.60) {\textbf{L2 Causal use}\\ $v$ used, $c$ not (Def.~\ref{def:use})};
+\node[lab, text=cred] (f2) at (6.9,2.60) {wrong hypothesis; linear edits\\miss nonlinear features};
+\node[lab, text=cblue] (t2) at (11.6,2.60) {activation patching,\\intervention replay};
 \draw[cgrey!60, densely dotted] (r2.east) -- (f2.west);
 \node[rung, fill=cblue!25] (r3) at (1.50,3.90) {\textbf{L3 Mechanism}\\ how $v$ is computed and used};
-\node[lab, text=cred] (f3) at (6.6,3.90) {incomplete decomposition};
-\node[lab, text=cblue] (t3) at (10.9,3.90) {circuit discovery, path patching};
+\node[lab, text=cred] (f3) at (6.9,3.90) {incomplete decomposition};
+\node[lab, text=cblue] (t3) at (11.6,3.90) {causal tracing,\\circuit search};
 \draw[cgrey!60, densely dotted] (r3.east) -- (f3.west);
 \draw[-{Stealth[length=2.2mm]}, thick, cgrey] (-0.45,-0.45) -- (1.05,4.3) node[pos=0.5, sloped, above, font=\footnotesize, text=cgrey] {stronger evidence};
-\node[font=\footnotesize\bfseries, text=cred, anchor=west] at (6.6,4.75) {fails when};
-\node[font=\footnotesize\bfseries, text=cblue, anchor=west] at (10.9,4.75) {World Model Lens~\citep{worldmodellens}};
+\node[font=\footnotesize\bfseries, text=cred, anchor=west] at (6.9,4.75) {fails when};
+\node[font=\footnotesize\bfseries, text=cblue, anchor=west] at (11.6,4.75) {World Model Lens~\citep{challagundla2026onelens}};
 \end{tikzpicture}
-\caption{\textbf{The ladder of evidence} about a physical world model. Each rung certifies more than the one below it and fails in the way listed in the middle column. The right column lists the corresponding primitives in World Model Lens~\citep{worldmodellens}, an interpretability toolkit for world models across architectural families.}
+\caption{\textbf{The ladder of evidence} about a physical world model ($v$: a physical variable; $c$: a nuisance). Each rung certifies more than the one below it and fails in the way listed in the middle column. The right column lists the corresponding analyses in World Model Lens~\citep{challagundla2026onelens}, an interpretability toolkit for world models across architectural families.}
 \label{fig:ladder}
 \end{figure}
 

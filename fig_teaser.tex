@@ -1,0 +1,69 @@
+% Figure 1: the core problem. All numbers are macros from numbers.tex; tiles are real model inputs (figures.py).
+\begin{tikzpicture}[
+  v/.style={circle, draw, thick, minimum size=0.56cm, inner sep=0pt, font=\small, fill=white},
+  obs/.style={v, fill=black!10},
+  ar/.style={-{Stealth[length=1.7mm]}, thick},
+  hdr/.style={font=\small\bfseries, anchor=north west},
+  sub/.style={font=\scriptsize, text=cgrey, anchor=north west},
+  panel/.style={draw=black!18, rounded corners=3pt, fill=black!1.5},
+  lbl/.style={font=\scriptsize}]
+% ---------------- panel frames
+\foreach \x/\n/\t/\s in {0/a/Training data/{color is correlated with gravity},
+                         5.45/b/Validation/{behavior picks the wrong model},
+                         10.9/c/{Deployment}/{same physics, colors reversed}}{
+  \draw[panel] (\x,0) rectangle ++(5.15,-7.0);
+  \node[hdr] at (\x+0.12,-0.1) {(\n)~\t};
+  \node[sub] at (\x+0.12,-0.5) {\s};
+}
+% ---------------- (a) causal graph + real inputs
+\begin{scope}[shift={(0.9,-1.45)}]
+  \node[v] (g) at (0,0) {$g$}; \node[v] (q) at (2.0,0) {$q$};
+  \node[v] (c) at (0,-1.35) {$c$}; \node[obs] (o) at (2.0,-1.35) {$o$};
+  \draw[ar] (g) -- node[above, lbl]{dynamics} (q); \draw[ar] (q) -- (o); \draw[ar] (c) -- node[below, lbl]{appearance} (o);
+  \draw[thick, densely dotted, cgrey] (g) to[bend right=35] node[left, lbl, text=cgrey]{corr.} (c);
+  \node[lbl, text=cgrey, anchor=west] at (2.35,-0.67) {pixels};
+\end{scope}
+\node[anchor=north] at (2.575,-3.9) {\includegraphics[width=4.55cm]{fig1_tiles_train.pdf}};
+\node[lbl, align=center, text width=4.8cm] at (2.575,-6.2) {training inputs: blue bob $\Rightarrow$ low $g$,\\ red bob $\Rightarrow$ high $g$};
+% ---------------- (b) two routes + validation bars
+\begin{scope}[shift={(6.15,-2.1)}]
+  \node[obs] (o2) at (0,0) {$o$};
+  \node[v, draw=cblue, text=cblue] (gm) at (2.0,0.75) {$\hat g$};
+  \node[v, draw=cred, text=cred] (gs) at (2.0,-0.75) {$\hat g$};
+  \draw[ar, cblue] (o2) -- node[above, sloped, lbl]{from motion} (gm);
+  \draw[ar, cred] (o2) -- node[below, sloped, lbl]{from color} (gs);
+  \node[lbl, text=cblue, anchor=west] at (2.32,0.75) {causal};
+  \node[lbl, text=cred, anchor=west] at (2.32,-0.75) {shortcut};
+\end{scope}
+\begin{axis}[at={(6.35cm,-6.45cm)}, anchor=south west, width=4.55cm, height=3.0cm, ybar, bar width=0.62cm,
+  ymin=0, ymax=0.2, xmin=0.4, xmax=2.6, xtick={1,2}, xticklabels={causal,shortcut}, ytick={0,0.1,0.2},
+  ylabel={val.\ error (rad)}, ylabel style={font=\scriptsize, yshift=-3pt}, tick label style={font=\scriptsize},
+  axis lines*=left, enlarge x limits=false, nodes near coords, nodes near coords style={font=\scriptsize},
+  point meta=explicit symbolic, clip=false]
+  \addplot[fill=cblue, draw=none] coordinates {(1,\errClValMean) [\errClValMean]};
+  \addplot[fill=cred, draw=none] coordinates {(2,\errCoValMean) [\errCoValMean]};
+  \node[lbl, text=cred, align=center, anchor=south] at (axis cs:2,0.075) {selected\\[-1pt]($\times$\ratioValClCo{} better)};
+\end{axis}
+% ---------------- (c) intervention + deployment bars (mirrors (b))
+\begin{scope}[shift={(12.35,-1.45)}]
+  \node[v] (g3) at (0,0) {$g$}; \node[v] (q3) at (2.0,0) {$q$};
+  \node[v, fill=cred!14, draw=cred] (c3) at (0,-1.35) {$c$}; \node[obs] (o3) at (2.0,-1.35) {$o$};
+  \draw[ar] (g3) -- (q3); \draw[ar] (q3) -- (o3); \draw[ar] (c3) -- (o3);
+  \draw[thick, densely dotted, cgrey] (g3) to[bend right=35] coordinate[pos=0.5] (m3) (c3);
+  \draw[very thick, cred] ($(m3)+(-0.13,0.13)$) -- ++(0.26,-0.26); \draw[very thick, cred] ($(m3)+(-0.13,-0.13)$) -- ++(0.26,0.26);
+  \node[lbl, text=cred, anchor=east] at ($(m3)+(-0.2,0)$) {do($c$)};
+\end{scope}
+\node[lbl, align=center, text width=4.8cm] at (13.475,-3.8) {shortcut error grows {\color{cred}$\times$\ratioDecVal};\\ do(color) shifts its prediction\\ {\color{cred}$\times$\ratioIntCoCl{}} more than the causal model's};
+\begin{axis}[at={(11.8cm,-6.45cm)}, anchor=south west, width=4.55cm, height=3.0cm, ybar, bar width=0.62cm,
+  ymin=0, ymax=0.2, xmin=0.4, xmax=2.6, xtick={1,2}, xticklabels={causal,shortcut}, ytick={0,0.1,0.2},
+  ylabel={deploy.\ error (rad)}, ylabel style={font=\scriptsize, yshift=-3pt}, tick label style={font=\scriptsize},
+  axis lines*=left, enlarge x limits=false, nodes near coords, nodes near coords style={font=\scriptsize},
+  point meta=explicit symbolic, clip=false]
+  \addplot[fill=cblue, draw=none] coordinates {(1,\errClDecMean) [\errClDecMean]};
+  \addplot[fill=cred, draw=none] coordinates {(2,\errCoDecMean) [\errCoDecMean]};
+  \end{axis}
+% ---------------- bottom banner: the argument in one line
+\draw[-{Stealth[length=2mm]}, thick, cgrey] (5.15,-3.25) -- (5.45,-3.25);
+\draw[-{Stealth[length=2mm]}, thick, cgrey] (10.6,-3.25) -- (10.9,-3.25);
+\node[font=\footnotesize, align=center, text width=15.8cm] at (8.0,-7.5) {Behavior on the training distribution ranks the two models in the wrong order (Proposition~\ref{prop:indist}); an intervention on the variable the model uses separates them before deployment (Proposition~\ref{prop:sep}).};
+\end{tikzpicture}

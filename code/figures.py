@@ -59,7 +59,9 @@ def fig_main():
             ax[2].bar(i + (j-0.5)*0.36, mu, 0.36, yerr=sd, color=c, alpha=1 if j == 0 else 0.4, hatch=None if j == 0 else "////",
                       edgecolor="white" if j == 0 else c, linewidth=0.0 if j == 0 else 0.5, error_kw={"elinewidth": 0.7, "capsize": 1.5})
     ax[2].axhline(0, color="k", lw=0.5); ax[2].set_xticks([0, 1], ["causal", "confounded"]); ax[2].set_ylabel("gravity probe $R^2$")
-    ax[2].text(1.18, 0.08, "decorr.", fontsize=6.5, color=RED, ha="center"); ax[2].text(0.82, 1.03, "val.", fontsize=6.5, color=RED, ha="center")
+    from matplotlib.patches import Patch
+    ax[2].legend([Patch(facecolor=GREY), Patch(facecolor=GREY, alpha=0.4, hatch="////", edgecolor=GREY, linewidth=0)],
+                 ["validation", "decorrelated"], loc="lower left", fontsize=6.2, handlelength=1.2)
     ax[2].set_ylim(-1.15, 1.2); label(ax[2], "(c) probe (L1)")
     fig.savefig(f"{OUT}/fig_main.pdf", bbox_inches="tight"); plt.close(fig)
 
@@ -104,7 +106,7 @@ def fig_monitor():
         mu, sd = ms([[r["monitor"][sh][k]["auroc_shift"] for k, _ in scs] for r in Rs[m]])
         ax.barh(y - (j-1)*h, mu, h, xerr=sd, color=c, label=lab, error_kw={"elinewidth": 0.6, "capsize": 1.2})
     ax.axvline(0.5, color="k", ls="--", lw=0.6); ax.set_xlim(0.35, 0.8); ax.set_yticks(y, [l for _, l in scs])
-    ax.set_xlabel("AUROC (shifted vs. training distribution)"); ax.legend(loc="lower right", fontsize=6.2, handlelength=1)
+    ax.set_xlabel("AUROC (shifted vs. training distribution)"); ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=3, fontsize=6.2, handlelength=1)
     ax.grid(axis="y", visible=False)
     fig.savefig(f"{OUT}/fig_monitor.pdf", bbox_inches="tight"); plt.close(fig)
 
@@ -123,11 +125,25 @@ def fig_localize():
     ax[1].scatter(pn, pe, marker="*", s=45, color=BLUE, zorder=5, label="color-probe direction")
     ax[1].plot([0, 1], [0, 1], ":", color="k", lw=0.7)
     ax[0].set_xscale("log", base=2); ax[0].set_xticks(K, [str(k) for k in K]); ax[0].set_ylim(-0.05, 1.15)
-    ax[0].set_xlabel("patched subspace dimension $k$"); ax[0].set_ylabel("fraction of color effect"); ax[0].legend(loc="center right", fontsize=6.2)
+    ax[0].set_xlabel("patched subspace dimension $k$"); ax[0].set_ylabel("fraction of color effect")
     ax[1].set_xlabel("fraction of $\\|\\Delta z\\|$ patched"); ax[1].set_ylabel("fraction of color effect"); ax[1].set_xlim(-0.02, 1.02); ax[1].set_ylim(-0.05, 1.15)
-    ax[1].legend(loc="upper left", fontsize=6.2)
+    h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.1), fontsize=6.8)
     label(ax[0], "(a) effect vs. subspace rank"); label(ax[1], "(b) effect vs. patched norm")
     fig.savefig(f"{OUT}/fig_localize.pdf", bbox_inches="tight"); plt.close(fig)
 
+
+# --- Figure 1 tiles: actual model inputs for the teaser (confounded: color tracks g; deployment: color independent)
+def fig_teaser_tiles():
+    gs = np.array([6.0, 8.7, 11.3, 14.0]); base, _ = make_colors(gs, "confounded", np.random.default_rng(7))
+    for name, col in [("train", base), ("deploy", base[::-1])]:   # deploy: same gravities, colors reversed
+        img = render(np.full((4, 1), 0.7), col)[:, 0]
+        fig, axs = plt.subplots(1, 4, figsize=(1.9, 0.52), gridspec_kw={"wspace": 0.08})
+        for j, ax in enumerate(axs):
+            ax.imshow(np.clip(np.transpose(img[j], (1, 2, 0)) * 1.25, 0, 1), interpolation="nearest")
+            ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+            for sp in ax.spines.values(): sp.set_visible(True); sp.set_linewidth(0.4); sp.set_color(GREY)
+            ax.set_title(f"$g\\!=\\!{gs[j]:.0f}$", fontsize=5.5, pad=1.5)
+        fig.savefig(f"{OUT}/fig1_tiles_{name}.pdf", bbox_inches="tight", pad_inches=0.01); plt.close(fig)
+
 if __name__ == "__main__":
-    fig_frames(); fig_main(); fig_planner(); fig_monitor(); fig_localize(); print("figures written")
+    fig_frames(); fig_main(); fig_planner(); fig_monitor(); fig_localize(); fig_teaser_tiles(); print("figures written")

@@ -1,0 +1,28 @@
+% Marr's levels of analysis applied to minds and to machine world models (original diagram).
+\providecommand{\nohyph}{\hyphenpenalty 10000 \exhyphenpenalty 10000 }
+\begin{tikzpicture}[
+  cell/.style={align=flush left, font=\footnotesize\nohyph, text width=#1, anchor=north west, inner sep=3pt},
+  head/.style={font=\footnotesize\bfseries, anchor=base west, inner sep=3pt},
+  lvl/.style={font=\footnotesize\bfseries\nohyph, align=flush left, text width=2.5cm, anchor=north west, inner sep=3pt},
+  ev/.style={draw, thick, rounded corners=2pt, font=\footnotesize\bfseries, minimum width=1.25cm, minimum height=0.6cm, anchor=center}]
+% column x positions
+\def\xa{0}\def\xb{2.75}\def\xc{7.0}\def\xd{11.6}
+\node[head] at (\xa,0.18) {Level of analysis};
+\node[head] at (\xb,0.18) {Human intuitive physics};
+\node[head] at (\xc,0.18) {Physical world model};
+\node[head] at (\xd,0.18) {Evidence};
+\draw[thick] (0,0) -- (13.6,0);
+% rows
+\foreach \y/\c/\L/\q/\h/\m/\e/\f in {
+  0/4/{Computational}/{what is computed,\\ and why}/{predict how a scene will unfold: will the tower fall, where will the ball land}/{predict future latent states and costs under candidate actions}/L0/4,
+  -1.75/9/{Algorithmic and\\ representational}/{which variables,\\ by what procedure}/{noisy simulation over objects, mass and support, or cue-based heuristics~\citep{battaglia2013simulation,ludwin2021limits}}/{which physical variables $z$ encodes, and whether the predictor uses them or a nuisance}/{L1, L2}/12,
+  -3.5/15/{Implementational}/{how it is realized\\ physically}/{neural populations and circuits}/{weights, features and circuits of encoder and predictor}/L3/20}{
+  \fill[cblue!\c] (0,\y) rectangle (13.6,\y-1.65);
+  \node[lvl] at (\xa,\y-0.05) {\L\\[1pt]{\normalfont\scriptsize\itshape \q}};
+  \node[cell=3.95cm] at (\xb,\y-0.05) {\h};
+  \node[cell=4.25cm] at (\xc,\y-0.05) {\m};
+  \node[ev, fill=white, draw=cblue!70!black, text=cblue!70!black] at (\xd+0.95,\y-0.82) {\e};
+}
+\draw[thick] (0,-5.15) -- (13.6,-5.15);
+\draw[cgrey!60] (\xb-0.1,0) -- (\xb-0.1,-5.15); \draw[cgrey!60] (\xc-0.1,0) -- (\xc-0.1,-5.15); \draw[cgrey!60] (\xd-0.1,0) -- (\xd-0.1,-5.15);
+\end{tikzpicture}

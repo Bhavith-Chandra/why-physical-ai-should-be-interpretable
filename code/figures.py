@@ -145,5 +145,47 @@ def fig_teaser_tiles():
             ax.set_title(f"$g\\!=\\!{gs[j]:.0f}$", fontsize=5.5, pad=1.5)
         fig.savefig(f"{OUT}/fig1_tiles_{name}.pdf", bbox_inches="tight", pad_inches=0.01); plt.close(fig)
 
+
+# --- Figure: block-tower stability (cognitive-science paradigm; original rendering, exact static physics)
+def tower_stability(xs, w=1.0):
+    """xs: left edges bottom->top, unit blocks. Returns (stable, first failing level, COM of upper stack at that level)."""
+    xs = np.asarray(xs, float)
+    for i in range(len(xs) - 1):
+        com = (xs[i+1:] + w/2).mean()                       # centre of mass of all blocks above block i
+        if not (xs[i] <= com <= xs[i] + w): return False, i, com
+    return True, None, None
+
+def fig_towers():
+    from matplotlib.patches import Rectangle, FancyBboxPatch
+    towers = [("A", [0, 0.05, -0.04, 0.03, -0.02, 0.04]),          # tall, aligned
+              ("B", [0, 0.45, 0.92]),                               # short, staircase overhang
+              ("C", [0, 0.22, 0.45, 0.68, 0.9, 1.1]),               # tall, drifting
+              ("D", [0, 0.12])]                                     # short, aligned
+    heuristic = lambda xs: len(xs) <= 4                             # illustrative cue: "short towers stand"
+    fig, axs = plt.subplots(1, 4, figsize=(W, 2.35), gridspec_kw={"wspace": 0.05})
+    for ax, (name, xs) in zip(axs, towers):
+        stable, lvl, com = tower_stability(xs); h_ok = heuristic(xs); diag = h_ok != stable
+        if diag: ax.add_patch(FancyBboxPatch((-1.15, -2.2), 4.3, 9.95, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                             facecolor="#f6ecd9", edgecolor="#c9a227", linewidth=0.8, zorder=0))
+        ax.plot([-1.0, 3.0], [0, 0], color="k", lw=1.2, zorder=1)
+        for k, x in enumerate(xs):
+            fail = (not stable) and k > lvl
+            ax.add_patch(Rectangle((x, k), 1, 1, facecolor=("#e9b7b2" if fail else "#c9d7e8"), edgecolor="#333333", lw=0.8, zorder=2))
+        if not stable:
+            top = len(xs); ax.plot([com, com], [lvl + 1, top + 0.15], ls="--", color=RED, lw=0.9, zorder=3)
+            ax.plot(com, top + 0.15, marker="v", color=RED, ms=3.5, zorder=3)
+            edge = xs[lvl] + (1 if com > xs[lvl] + 1 else 0)
+            ax.plot(edge, lvl + 1, marker="o", color=RED, ms=3.2, zorder=4)
+        ax.set_xlim(-1.2, 3.2); ax.set_ylim(-2.3, 7.85); ax.set_aspect("equal"); ax.axis("off")
+        ax.text(1.0, 7.25, f"tower {name}", ha="center", fontsize=7.5, fontweight="bold")
+        for row, (lab, ok) in enumerate([("height cue", h_ok), ("physics", stable)]):
+            y = -0.95 - 0.8*row
+            ax.text(-0.95, y, lab + ":", fontsize=6.4, ha="left", va="center", color=GREY)
+            ax.text(1.55, y, "stands" if ok else "falls", fontsize=6.6, ha="left", va="center",
+                    color=(BLUE if ok else RED), fontweight="bold" if lab == "physics" else "normal")
+        if diag: ax.text(1.0, 6.55, "diagnostic", ha="center", fontsize=6.4, color="#8a6d12", style="italic")
+    fig.savefig(f"{OUT}/fig_towers.pdf", bbox_inches="tight"); plt.close(fig)
+    return {n: tower_stability(x)[0] for n, x in towers}
+
 if __name__ == "__main__":
-    fig_frames(); fig_main(); fig_planner(); fig_monitor(); fig_localize(); fig_teaser_tiles(); print("figures written")
+    fig_frames(); fig_main(); fig_planner(); fig_monitor(); fig_localize(); fig_teaser_tiles(); fig_towers(); print("figures written")

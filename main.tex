@@ -123,6 +123,14 @@ Both statements are elementary (proofs in \cref{app:proofs}), and their simplici
 
 An intervention on the input is, of course, itself a kind of test. What it requires that ordinary testing does not is a hypothesis about \emph{which} variable to intervene on. In a real scene the candidate nuisances (lighting, weather, texture, sensor artifacts, co-occurring objects) are combinatorially many, and \cref{prop:indist} guarantees that the training data offers no hint as to which of them the model relies on. Reading the model's internal variables changes the nature of this search. One locates the representation of the physical parameter, asks what it is aligned with, and intervenes on that. Interpretability is what turns an intractable search over input perturbations into a targeted experiment, which is the sense in which black-box access is insufficient for rigorous audits~\citep{casper2024blackbox}.
 
+\begin{figure}[t]
+\centering\includegraphics[width=0.94\linewidth]{fig_towers.pdf}
+\caption{\textbf{Diagnostic stimuli in cognitive science} (original rendering, with stability computed exactly from static equilibrium). Human judgments of whether a tower will fall have been explained by approximate mental simulation of its physics~\citep{battaglia2013simulation} and by simpler cue-based strategies~\citep{ludwin2021limits}. On towers C and D an illustrative height cue and the physics agree, so judgments on such towers cannot tell the accounts apart. Towers A and B are \emph{diagnostic}: the cue and the physics disagree. Red blocks fall; the dashed line marks the center of mass of the blocks above the failing support edge. Interventions on a world model play the same role (\cref{prop:sep}).}
+\label{fig:towers}
+\end{figure}
+
+Cognitive science met the same problem when it asked how people reason about physical scenes. Human judgments of whether a block tower will fall have been explained as approximate probabilistic simulation of the tower's physics~\citep{battaglia2013simulation}, and alternatively as the product of more limited, cue-based strategies~\citep{ludwin2021limits}. On many ordinary towers the two accounts make the same prediction, so agreement between a model and human behavior on such towers says little about which account is right. The accounts are separated by \emph{diagnostic stimuli}, constructed so that they disagree (\cref{fig:towers}). An intervention on a world model is a diagnostic stimulus for a machine. As in the human case, designing a good one requires a hypothesis about the variables the reasoner might be using.
+
 The exact correlation of \cref{prop:indist} is an idealization. When $\lambda=\psi(c)+\varepsilon$, the risks of the two models differ by terms of order $\varepsilon$, while reading $c$ from pixels may be far easier than inferring $\lambda$ from motion. Gradient-based training then has every reason to \emph{prefer} the shortcut, and \cref{sec:exp-shortcut} shows that it does.
 
 \subsection{The optimization problem}\label{sec:optimization}
@@ -185,6 +193,16 @@ The same attribution underlies an agent's confidence. A world model that knows w
 %=====================================================================
 If behavior cannot certify a world model, what can? The word ``interpretability'' covers methods of very different evidential strength~\citep{doshivelez2017rigorous}, so this section makes the target precise. For physical AI the central distinction is between what a model's latent state \emph{encodes} and what it \emph{causes}.
 
+The science of minds offers a precedent. Cognitive science studies human physical reasoning not only by recording what people predict but by modeling the internal mechanisms that produce those predictions. Human intuitive physics has been described as approximate probabilistic simulation over a small set of physical variables~\citep{battaglia2013simulation,ullman2017mind}, and mechanistic accounts of this kind are proposed to explain both the successes and the characteristic errors of human judgment~\citep{lake2017building}, although how far simulation extends remains debated~\citep{ludwin2021limits}. What matters here is the standard of explanation the field holds itself to. Marr's distinction between computational, algorithmic and implementational levels of analysis~\citep{marr1982vision} makes the parallel with machines precise (\cref{fig:marr}). Behavioral evaluation of a world model addresses only the computational level, that is, what the model predicts. The problems raised in \cref{sec:behavior} live one level down, at the level of representations and procedures. A science of machine world models should hold itself to the same standard as the science of minds: an account of a robot's behavior is complete when it says which variables the robot's model represents and how they drive its predictions.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{fig_marr.tex}}
+\caption{\textbf{Studying minds and machines at the same levels.} Marr's three levels of analysis~\citep{marr1982vision} ask the same questions of human intuitive physics and of a physical world model. Behavioral evidence (L0) addresses only the computational level. The algorithmic and representational level, which variables are represented and how they are used, is where shortcuts live and where interpretability evidence (L1, L2) is needed. The implementational level corresponds to mechanistic analysis (L3).}
+\label{fig:marr}
+\end{figure}
+
+
 Let $v=v(s)$ be a physical variable, such as gravity, an object's mass, or whether two objects are in contact, and let $z=\mathrm{Enc}(o)$ be the latent state.
 
 \begin{definition}[Representation]\label{def:rep}
@@ -225,8 +243,6 @@ The two definitions are deliberately separate, because neither implies the other
 \caption{\textbf{The ladder of evidence} about a physical world model ($v$: a physical variable; $c$: a nuisance). Each rung certifies more than the one below it and fails in the way listed in the middle column. The right column lists the corresponding analyses in World Model Lens~\citep{challagundla2026onelens}, an interpretability toolkit for world models across architectural families.}
 \label{fig:ladder}
 \end{figure}
-
-There is a precedent for this kind of inquiry. Cognitive science studies human physical reasoning not only by recording what people predict but by modeling the internal mechanisms that produce those predictions. Human intuitive physics has been described as approximate probabilistic simulation over a small set of physical variables~\citep{battaglia2013simulation,ullman2017mind}, and this mechanistic account explains both the successes and the characteristic errors of human judgment~\citep{lake2017building}. A science of machine world models should hold itself to the same standard: an account of a robot's behavior is complete when it says which variables the robot's model represents and how they drive its predictions.
 
 Three requirements for interpretability in physical AI follow from \cref{sec:behavior}. Evidence should be \emph{grounded}: stated in terms of physical variables whose meaning does not depend on the model, such as pose, velocity, mass, friction, contact and object identity. It should be \emph{causal}: at rung L2 or above, since \cref{sec:exp-interp} will show that rung L1 alone can mislead. And it should be \emph{decision-relevant}: about the variables on which the planner's chosen actions depend, because those are the ones \cref{sec:optimization} says will be stress-tested. Physical AI has one advantage over language here. Its ground-truth variables are defined by physics and can be measured exactly in simulation, so grounded evaluation is available in a way that it rarely is for language models. The requirements also favor interpretability that is built in rather than bolted on: a world model whose safety-relevant variables are made explicit by design~\citep{peper2025four} is far easier to audit than one whose variables must be recovered after training.
 

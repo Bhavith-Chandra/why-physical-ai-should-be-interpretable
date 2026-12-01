@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-01)
+
+- Cognitive-science perspective with two new original figures: diagnostic block-tower stimuli, with stability computed exactly from static equilibrium (Battaglia et al., 2013; Ludwin-Peery et al., 2021), and Marr's levels of analysis mapped onto the ladder of evidence (Marr, 1982).
+- Redesigned Figure 1; experiments section restructured to mirror the argument; at most one figure per page.
+
 ## 1.1.0 (2026-12-01)
 
 - Paired color-patching analysis (`localize.py`). The shortcut is localized to a low-rank subspace of the color-induced latent change that is nearly orthogonal to the color-probe direction. This extends a pilot by collaborators, which was independently reproduced.

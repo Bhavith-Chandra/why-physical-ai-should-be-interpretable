@@ -157,7 +157,7 @@ We instantiate \cref{prop:indist,prop:sep,prop:optimism} in a setting small enou
 
 
 
-\textbf{Setup.} A damped pendulum, $\ddot\theta=-g\sin\theta-b\dot\theta$, with per-episode $g\sim\mathcal U[6,14]$ and $b\sim\mathcal U[0.05,0.3]$, rendered as $32{\times}32$ RGB frames ($\Delta t=0.08$\,s; \cref{fig:teaser}a). The bob's redness $r\in[0,1]$ is a nuisance. With \emph{causal data}, $r$ is independent of the physics; with \emph{confounded data}, $r=(g-6)/8+\mathcal N(0,0.03^2)$ (\cref{fig:teaser}a). The world model encodes three stacked frames into $z_t\in\mathbb R^{32}$, rolls the latent forward $H=8$ steps (0.64\,s) with a residual MLP, and decodes each predicted frame; it is trained on a foreground-weighted pixel loss (\nEpochs{} epochs, \nTrainWin{} windows, \nSeeds{} seeds per condition). Angles are read from decoded frames with a thresholded centroid (error \readErrMeanMean{} mrad on ground truth). Test sets: \emph{matched}, \emph{decorrelated} (color independent of $g$), \emph{OOD gravity} ($g\in[16,22]$), \emph{OOD damping} ($b\in[0.6,1]$). Results are mean\,$\pm$\,s.d.\ over seeds. Details are in \cref{app:details}.
+\textbf{Setup.} A damped pendulum, $\ddot\theta=-g\sin\theta-b\dot\theta$, with per-episode $g\sim\mathcal U[6,14]$ and $b\sim\mathcal U[0.05,0.3]$, rendered as $32{\times}32$ RGB frames ($\Delta t=0.08$\,s; \cref{fig:teaser}a and \cref{app:monitor}). The bob's redness $r\in[0,1]$ is a nuisance. With \emph{causal data}, $r$ is independent of the physics; with \emph{confounded data}, $r=(g-6)/8+\mathcal N(0,0.03^2)$ (\cref{fig:teaser}a). The world model encodes three stacked frames into $z_t\in\mathbb R^{32}$, rolls the latent forward $H=8$ steps (0.64\,s) with a residual MLP, and decodes each predicted frame; it is trained on a foreground-weighted pixel loss (\nEpochs{} epochs, \nTrainWin{} windows, \nSeeds{} seeds per condition). Angles are read from decoded frames with a thresholded centroid (error \readErrMeanMean{} mrad on ground truth). Test sets: \emph{matched}, \emph{decorrelated} (color independent of $g$), \emph{OOD gravity} ($g\in[16,22]$), \emph{OOD damping} ($b\in[0.6,1]$). Results are mean\,$\pm$\,s.d.\ over seeds. Details are in \cref{app:details}.
 
 \subsection{Validation loss prefers the wrong physics}\label{sec:exp-val}
 \begin{figure}[t]
@@ -262,6 +262,11 @@ Dose-response, causal (rad) & $\Delta r=0.3$ & \doseDClMean \\ \bottomrule
 \end{center}
 
 \section{Additional results}\label{app:monitor}
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{fig_inputs.pdf}
+\caption{\textbf{Model inputs and predictions} (actual frames). (a) Training inputs across gravity; color tracks gravity only in confounded data. (b) One deployment window with colors reversed: inputs, true future, and each model's decoded prediction (seed 0). The window is chosen to illustrate the failure; averaged over all 2{,}000 such windows the errors at $t{+}8$ are 0.13 (causal) and 0.26 rad (shortcut).}
+\end{figure}
+
 \begin{figure}[t]
 \centering\includegraphics[width=0.62\linewidth]{fig_monitor.pdf}
 \caption{Runtime-monitor AUROC (shifted vs.\ training distribution). All scores except the lagged residual ($\dagger$) are available before acting. Dashed line: chance.}

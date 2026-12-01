@@ -187,5 +187,60 @@ def fig_towers():
     fig.savefig(f"{OUT}/fig_towers.pdf", bbox_inches="tight"); plt.close(fig)
     return {n: tower_stability(x)[0] for n, x in towers}
 
+
+# --- Figure: model inputs (a) and one illustrative rollout under reversed color (b), from saved checkpoints (seed 0)
+def fig_inputs():
+    import torch
+    from matplotlib.gridspec import GridSpec
+    from wm import WorldModel, windows, simulate, K_IN, H
+    show = lambda ax, img: (ax.imshow(np.clip(np.transpose(img, (1, 2, 0)) * 1.25, 0, 1), interpolation="nearest"),
+                            ax.set_xticks([]), ax.set_yticks([]), ax.grid(False),
+                            [sp.set_linewidth(0.4) or sp.set_color(GREY) for sp in ax.spines.values()])
+    fig = plt.figure(figsize=(W, 4.15))
+    gs = GridSpec(5, 8, figure=fig, height_ratios=[1, 1, 0.38, 1, 1.12], hspace=0.28, wspace=0.08)
+    # (a) training inputs across gravity, fixed angle
+    gv = np.linspace(6, 14, 8)
+    for row, mode in enumerate(["confounded", "clean"]):
+        col, _ = make_colors(gv, mode, np.random.default_rng(7 if mode == "confounded" else 3))
+        img = render(np.full((8, 1), 0.7), col)[:, 0]
+        for j in range(8):
+            ax = fig.add_subplot(gs[row, j]); show(ax, img[j])
+            if row == 0: ax.set_title(f"$g={gv[j]:.1f}$", fontsize=6.5, pad=2)
+            if j == 0: ax.set_ylabel("confounded" if mode == "confounded" else "causal", fontsize=7, labelpad=3)
+    fig.text(0.115, 0.985, "(a) training inputs: color tracks gravity only in the confounded data", fontsize=8.5, fontweight="bold", va="top")
+    # (b) one deployment window with reversed color: inputs, truth, and both models' predictions
+    torch.manual_seed(0); rng = np.random.default_rng(2024)
+    th, om, g, b = simulate(400, (6, 14), (0.05, 0.3), rng)
+    col_conf, red = make_colors(g, "confounded", rng); col = col_conf[:, [2, 1, 0]]       # reversed color, same physics
+    X, Y, S = windows(render(th, col), th, om, g, b, 1 - red)
+    models = {}
+    for mode in ["clean", "confounded"]:
+        m = WorldModel(); m.load_state_dict(torch.load(f"results/{mode}_s0.pt", weights_only=True)); m.eval(); models[mode] = m
+    with torch.no_grad():
+        P = {k: m.rollout(X).clamp(0, 1).numpy() for k, m in models.items()}
+    from wm import centroid_angle
+    err = {k: np.abs(np.angle(np.exp(1j*(centroid_angle(torch.tensor(v[:, -1])).numpy() - S[:, 5+H-1])))) for k, v in P.items()}
+    i = int(np.argmax(err["confounded"] - err["clean"]))                                  # illustrative example
+    steps = [1, 3, 5, 7]                                                                    # t+2, t+4, t+6, t+8
+    xin = X[i].view(K_IN, 3, 32, 32).numpy()
+    fig.text(0.115, 0.535, f"(b) deployment, colors reversed (true $g={S[i,2]:.1f}$): truth vs. each model's prediction",
+             fontsize=8.5, fontweight="bold", va="top")
+    rows = [("truth", Y[i].numpy()), ("causal", P["clean"][i]), ("shortcut", P["confounded"][i])]
+    sub = GridSpec(3, 8, figure=fig, left=gs.left, right=gs.right, bottom=0.03, top=0.47, hspace=0.12, wspace=0.08)
+    for r, (lab, seq) in enumerate(rows):
+        for j in range(3):
+            ax = fig.add_subplot(sub[r, j])
+            if r == 0:
+                show(ax, xin[j]); ax.set_title(["$t{-}2$", "$t{-}1$", "$t$"][j], fontsize=6.5, pad=2)
+            else: ax.axis("off")
+            if j == 0 and r == 0: ax.set_ylabel("input", fontsize=7, labelpad=3)
+        for jj, k in enumerate(steps):
+            ax = fig.add_subplot(sub[r, 4 + jj]); show(ax, seq[k])
+            if r == 0: ax.set_title(f"$t{{+}}{k+1}$", fontsize=6.5, pad=2)
+            if jj == 0: ax.set_ylabel(lab, fontsize=7, labelpad=3, color={"truth": "k", "causal": BLUE, "shortcut": RED}[lab])
+    fig.savefig(f"{OUT}/fig_inputs.pdf", bbox_inches="tight"); plt.close(fig)
+    return {"example": i, "err_causal": float(err["clean"][i]), "err_shortcut": float(err["confounded"][i]),
+            "mean_err_causal": float(err["clean"].mean()), "mean_err_shortcut": float(err["confounded"].mean())}
+
 if __name__ == "__main__":
-    fig_frames(); fig_main(); fig_planner(); fig_monitor(); fig_localize(); fig_teaser_tiles(); fig_towers(); print("figures written")
+    fig_frames(); fig_main(); fig_planner(); fig_monitor(); fig_localize(); fig_teaser_tiles(); fig_towers(); print(fig_inputs()); print("figures written")

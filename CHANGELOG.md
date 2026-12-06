@@ -2,7 +2,8 @@
 
 ## 1.3.0 (2026-12-06)
 
-- Authors: Jithendra Puppala, Cherishma Kumar Subhasa and Chaewon Yoon added. Elemental Research Group is now a shared affiliation line.
+- Authors: Chaewon Yoon, Jithendra Puppala and Cherishma Kumar Subhasa added. Elemental Research Group is now a shared affiliation line, and the correspondence email is a first-page footnote.
+- Narrative restructured around the title: four numbered reasons (Section 3), each demonstrated in Section 5, with the abstract and conclusion stated as the answer.
 - New Section 5.7, *Repair*: both models respond to gravity with the wrong sign, and shortcut suppression does not restore the physics.
 - Section 5.3: the gravity-representation claim is narrowed to single-window readouts; a conditional readout over state-matched pairs recovers gravity differences.
 - Section 5.4: held-out subspace search with norm matching and bootstrap intervals.

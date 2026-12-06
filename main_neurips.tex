@@ -22,15 +22,15 @@
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
 
 \title{Why Physical AI Must Be Interpretable}
-% Authorship of J.P., C.K.S. and C.Y. is pending confirmation.
-\author{Bhavith Chandra Challagundla$^{1}$ \qquad Jithendra Puppala$^{1}$\\
-Cherishma Kumar Subhasa \qquad Chaewon Yoon\\[4pt]
+% Authorship of C.Y., J.P. and C.K.S. is pending confirmation.
+\author{Bhavith Chandra Challagundla$^{1}$ \qquad Chaewon Yoon\\
+Jithendra Puppala$^{1}$ \qquad Cherishma Kumar Subhasa\\[4pt]
 \normalfont $^{1}$New York University\\
-\normalfont Elemental Research Group\\
-\normalfont\texttt{bc4066@nyu.edu}}
+\normalfont Elemental Research Group}
 
 \begin{document}
 \maketitle
+{\renewcommand{\thefootnote}{}\footnotetext{Correspondence: \texttt{bc4066@nyu.edu}}}
 
 \begin{abstract}
 Physical AI systems increasingly act by consulting a learned world model: they imagine the consequences of candidate actions and execute the one whose imagined outcome is best. We argue that such systems cannot be certified by measuring their behavior, and that interpretability (evidence about which variables a world model represents and what those variables cause) is a technical requirement of physical AI. We support this with three results. (i) Accuracy on the training distribution does not identify the mechanism a world model has learned: a model that infers physics from a spurious cue can be exactly as accurate as one that has learned the physics, and only interventions separate them. (ii) A planner that optimizes against a world model selects that model's errors. The gap between predicted and realized outcomes therefore grows with the number of options compared, which makes held-out accuracy an optimistic estimate of decision quality. (iii) Physical failures are rare and irreversible, which puts behavioral certification out of statistical reach. In controlled experiments with pixel-based world models (5 seeds; all claims checked automatically), a model that learned a color shortcut for gravity is \ratioValClCo$\times$ \emph{more} accurate on validation data than a model trained on causal data, so validation selects it in every seed. Its error grows \ratioDecVal$\times$ once the shortcut breaks, and probes and interventions expose it using training data alone. When the models are used for planning, the realized cost at $N{=}\plNmax$ candidates is \plRatio$\times$ the predicted cost. Neither model responds to gravity with the correct sign, and suppressing the shortcut does not restore the physics. We also report where simple interpretability tools fail, and we propose a program for building physical world models whose internal variables can be read, tested and trusted.

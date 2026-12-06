@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Code, results and LaTeX source for the paper **"Why Physical AI Must Be Interpretable"**
-(Bhavith Chandra Challagundla, Elemental Research Group / New York University).
+(Bhavith Chandra Challagundla, Jithendra Puppala, Cherishma Kumar Subhasa, Chaewon Yoon; New York University and Elemental Research Group).
 
 The paper argues that an agent which acts by consulting a learned world model cannot be certified by measuring its behavior. Two properties of such agents are responsible. Accuracy on the training distribution does not identify the mechanism the model has learned, and a planner that minimizes a model-computed cost actively seeks out the model's errors. The paper formalizes both properties and demonstrates them on pixel-based world models of a damped pendulum.
 
@@ -19,6 +19,7 @@ All values are means over 5 seeds. Every value below is generated from `code/res
 | Intervention on color, physics held fixed | moves the shortcut model's predictions **19×** more |
 | Gravity probe vs. color probe in the shortcut model | cosine **1.00**: its gravity variable is a color variable |
 | Planner choosing among 64 candidates | realized cost is **12×** the predicted cost |
+| Gravity-response fidelity (both models) | response to a gravity change has the **wrong sign** (slope −0.20; ideal +1, physics baseline +0.90); suppressing the shortcut does not fix it |
 | Paired color patching (shortcut models) | the color-probe direction transfers **2–7%** of the color effect; the top 4 principal directions of the color-induced latent change transfer **93–101%** (random 4-dim: 13–20%) |
 
 ## Repository structure
@@ -142,7 +143,7 @@ All results were produced on 2 CPU cores. One model trains in about 4 minutes, a
 ```bibtex
 @article{challagundla2026physicalai,
   title  = {Why Physical AI Must Be Interpretable},
-  author = {Challagundla, Bhavith Chandra},
+  author = {Challagundla, Bhavith Chandra and Puppala, Jithendra and Subhasa, Cherishma Kumar and Yoon, Chaewon},
   year   = {2026},
   url    = {https://github.com/Bhavith-Chandra/why-physical-ai-should-be-interpretable}
 }

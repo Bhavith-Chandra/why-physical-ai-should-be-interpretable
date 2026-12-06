@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (2026-12-06)
+
+- Authors: Jithendra Puppala, Cherishma Kumar Subhasa and Chaewon Yoon added. Elemental Research Group is now a shared affiliation line.
+- New Section 5.7, *Repair*: both models respond to gravity with the wrong sign, and shortcut suppression does not restore the physics.
+- Section 5.3: the gravity-representation claim is narrowed to single-window readouts; a conditional readout over state-matched pairs recovers gravity differences.
+- Section 5.4: held-out subspace search with norm matching and bootstrap intervals.
+- New Appendix D (contributed analyses). These numbers are reported from archived results and are not yet covered by `validate.py`; their scripts will be added.
+
 ## 1.2.0 (2026-12-01)
 
 - Cognitive-science perspective with two new original figures: diagnostic block-tower stimuli, with stability computed exactly from static equilibrium (Battaglia et al., 2013; Ludwin-Peery et al., 2021), and Marr's levels of analysis mapped onto the ladder of evidence (Marr, 1982).

@@ -4,5 +4,14 @@ message: "If you use this code, please cite the paper."
 authors:
   - family-names: Challagundla
     given-names: Bhavith Chandra
-    affiliation: "Elemental Research Group; New York University"
-date-released: 2026-11-27
+    affiliation: "New York University; Elemental Research Group"
+  - family-names: Puppala
+    given-names: Jithendra
+    affiliation: "New York University; Elemental Research Group"
+  - family-names: Subhasa
+    given-names: Cherishma Kumar
+    affiliation: "Elemental Research Group"
+  - family-names: Yoon
+    given-names: Chaewon
+    affiliation: "Elemental Research Group"
+date-released: 2026-12-06

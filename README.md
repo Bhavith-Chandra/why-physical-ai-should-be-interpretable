@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Code, results and LaTeX source for the paper **"Why Physical AI Must Be Interpretable"**
-(Bhavith Chandra Challagundla, Chaewon Yoon, Jithendra Puppala, Yugandhar Gogireddy, Cherishma Kumar Subhasa; New York University, University of Wisconsin–Madison, University of Southern California, Carnegie Mellon University and Elemental Research Group).
+(Bhavith Chandra Challagundla, Chaewon Yoon, Jithendra Puppala, Yugandhar Gogireddy, Cherishma Kumar Subhasa; New York University, University of Wisconsin, Madison, University of Southern California and Carnegie Mellon University; with the support of Elemental Research Group).
 
 The paper argues that an agent which acts by consulting a learned world model cannot be certified by measuring its behavior. Two properties of such agents are responsible. Accuracy on the training distribution does not identify the mechanism the model has learned, and a planner that minimizes a model-computed cost actively seeks out the model's errors. The paper formalizes both properties and demonstrates them on pixel-based world models of a damped pendulum.
 

@@ -4,17 +4,17 @@ message: "If you use this code, please cite the paper."
 authors:
   - family-names: Challagundla
     given-names: Bhavith Chandra
-    affiliation: "New York University; Elemental Research Group"
+    affiliation: "New York University"
   - family-names: Yoon
     given-names: Chaewon
-    affiliation: "University of Wisconsin-Madison; Elemental Research Group"
+    affiliation: "University of Wisconsin, Madison"
 date-released: 2026-12-06
   - family-names: Puppala
     given-names: Jithendra
-    affiliation: "New York University; Elemental Research Group"
+    affiliation: "New York University"
   - family-names: Gogireddy
     given-names: Yugandhar
-    affiliation: "University of Southern California; Elemental Research Group"
+    affiliation: "University of Southern California"
   - family-names: Subhasa
     given-names: Cherishma Kumar
-    affiliation: "Carnegie Mellon University; Elemental Research Group"
+    affiliation: "Carnegie Mellon University"
